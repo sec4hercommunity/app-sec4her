@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sec4Her · Tracker del progetto</title>
+<link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+
+<!-- La scena 3D -->
+<canvas id="scena"></canvas>
+
+<!-- Elenco di ripiego: compare solo se il 3D non riesce a partire -->
+<div id="ripiego">
+  <div class="avviso-3d">
+    <strong>La vista 3D non è partita.</strong> Può succedere su computer senza accelerazione grafica.
+    Qui sotto trovi gli stessi identici dati in forma di elenco: non manca niente.
+  </div>
+  <div id="ripiego-lista"></div>
+</div>
+
+<header id="testa">
+  <div>
+    <div class="marchio">SEC4HER <span>·</span> TRACKER</div>
+    <div class="slogan">HACK THE FUTURE</div>
+  </div>
+
+  <div id="indicatori">
+    <div class="tile g"><div class="n" id="n-fatto">0</div><div class="e">Fatto</div></div>
+    <div class="tile a"><div class="n" id="n-corso">0</div><div class="e">In corso</div></div>
+    <div class="tile r"><div class="n" id="n-manca">0</div><div class="e">Manca</div></div>
+    <div class="tile">
+      <div class="n" id="n-perc">0%</div>
+      <div class="e">Completato</div>
+      <div id="barra-esterna"><div id="barra-interna"></div></div>
+    </div>
+    <div class="tile"><div class="n" id="n-giorni">0</div><div class="e">Giorni alla scadenza</div></div>
+  </div>
+</header>
+
+<nav id="navigazione"></nav>
+
+<div id="legenda">
+  <span class="leg"><span class="pallino" style="background:#1F8A4C"></span><span class="sim">✓</span> Fatto</span>
+  <span class="leg"><span class="pallino" style="background:#cf8f30"></span><span class="sim">◐</span> In corso</span>
+  <span class="leg"><span class="pallino" style="background:#e0587f"></span><span class="sim">✕</span> Manca</span>
+</div>
+
+<div id="aiuto">trascina per ruotare · rotella per lo zoom · clicca un nodo</div>
+
+<div id="tooltip"></div>
+
+<aside id="pannello">
+  <button id="chiudi" title="Chiudi">✕</button>
+  <div id="pannello-testa">
+    <h2 class="p-titolo" id="p-titolo"></h2>
+    <p class="p-desc" id="p-desc"></p>
+  </div>
+  <div id="pannello-corpo"></div>
+</aside>
+
+<!-- Libreria 3D, copia locale: funziona anche senza internet -->
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+
+<!-- I dati del progetto: È QUESTO il file da modificare -->
+<script src="dati/progetto.js"></script>
+
+<script src="js/pannello.js"></script>
+<script src="js/scena.js"></script>
+</body>
+</html>

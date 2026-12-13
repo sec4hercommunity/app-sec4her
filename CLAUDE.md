@@ -63,6 +63,7 @@ data/         ctf-mock.ts, eventi-mock.ts, meeting-mock.ts, lezioni-mock.ts (dat
 lib/          validazione.ts (regole dei campi, percorsoInterno contro gli open redirect), dal.ts (sessione sul server), supabase/ (client)
 proxy.ts      primo filtro delle pagine riservate + rinnovo della sessione Supabase
 public/       loghi SVG
+tracker/      mappa visiva dello stato del progetto (si apre a parte, non fa parte dell'app)
 ```
 
 ## Sicurezza — priorità assoluta
@@ -102,11 +103,12 @@ npm run lint      # controllo del codice (oxlint)
 
 ## Regole di lavoro
 
-- **Tracker sempre aggiornato**: il progetto ha una mappa visiva in `../sec4her-tracker` (fuori dal repo).
-  A ogni modifica che cambia lo stato di qualcosa — una fase chiusa, una tabella creata, una lezione
-  scritta, un pezzo che diventa obsoleto — si aggiorna **`../sec4her-tracker/dati/progetto.js`** (l'unico
-  file da toccare: tutto il resto si ricalcola) e la data in `aggiornato`. Una modifica all'app senza la
-  riga corrispondente nel tracker è una modifica incompleta. Istruzioni in `../sec4her-tracker/LEGGIMI.md`.
+- **Tracker sempre aggiornato**: il progetto ha una mappa visiva in `tracker/` (si apre con doppio clic
+  su `tracker/index.html`; non fa parte dell'app e Next.js non la costruisce). A ogni modifica che cambia
+  lo stato di qualcosa — una fase chiusa, una tabella creata, una lezione scritta, un pezzo che diventa
+  obsoleto — si aggiorna **`tracker/dati/progetto.js`** (l'unico file da toccare: tutto il resto si
+  ricalcola) e la data in `aggiornato`. Una modifica all'app senza la riga corrispondente nel tracker è
+  una modifica incompleta. Istruzioni in `tracker/LEGGIMI.md`.
 - **Un modulo alla volta**: si finisce e si **testa** un modulo prima di passare al successivo.
 - **Commit e push alla fine di ogni attività.**
 - Lavoriamo in due, ognuna sul proprio branch separato. Mai committare direttamente su `main`.

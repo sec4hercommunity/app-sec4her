@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["react", "typescript", "nextjs", "oxc"],
-  "ignorePatterns": ["tmpapp/**", ".next/**"],
+  "ignorePatterns": ["tmpapp/**", ".next/**", "tracker/vendor/**"],
   "rules": {
     "react/rules-of-hooks": "error",
     "nextjs/no-img-element": "off"
