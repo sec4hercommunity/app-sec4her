@@ -13,6 +13,11 @@ export function validaEmail(email: string): string {
 export function validaPassword(password: string): string {
   if (!password) return 'Inserisci la password.'
   if (password.length < PASSWORD_MIN) return `La password deve contenere almeno ${PASSWORD_MIN} caratteri.`
+  // Stessa regola impostata su Supabase (password_requirements: letters_digits): se qui fossimo piu'
+  // permissive, il browser direbbe "ok" e poi il server rifiuterebbe la password come debole.
+  if (!/[a-zA-Z]/.test(password) || !/[0-9]/.test(password)) {
+    return 'La password deve contenere almeno una lettera e un numero.'
+  }
   return ''
 }
 
