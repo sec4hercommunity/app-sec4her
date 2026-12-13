@@ -32,3 +32,8 @@ tmpapp/
 out/
 next-env.d.ts
 *.tsbuildinfo
+
+# Variabili d'ambiente: MAI su GitHub (contengono chiavi). Solo .env.example (nomi, senza valori) va committato.
+.env
+.env.*
+!.env.example

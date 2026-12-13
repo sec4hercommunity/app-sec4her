@@ -4,7 +4,7 @@ import { useState, type ChangeEvent, type FormEvent } from 'react'
 import Campo from '@/components/Campo'
 import Modale from '@/components/ctf/Modale'
 import { PULSANTE_PRIMARIO, PULSANTE_SECONDARIO } from '@/components/ctf/stili'
-import { PROFILO_TEST } from '@/config/credenzialiTest'
+import { useUtente } from '@/auth/contesto'
 import { dataEvento, oraEvento, validaIscrizione, type Evento, type Iscrizione } from '@/lib/eventi'
 import { DopoIscrizione } from './AzioniIscrizione'
 
@@ -20,7 +20,8 @@ type Props = {
 
 // Modale "Partecipo": nome e cognome già compilati dal profilo dell'utente (modificabili).
 export default function ModaleIscrizione({ evento, iscritta, onConferma, onChiudi, titolo = 'Partecipo' }: Props) {
-  const [valori, setValori] = useState<Iscrizione>({ nome: PROFILO_TEST.nome, cognome: PROFILO_TEST.cognome })
+  const utente = useUtente()
+  const [valori, setValori] = useState<Iscrizione>({ nome: utente.nome, cognome: utente.cognome })
   const [errori, setErrori] = useState<Partial<Record<keyof Iscrizione, string>>>({})
 
   function aggiorna(e: ChangeEvent<HTMLInputElement>) {

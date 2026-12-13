@@ -17,7 +17,7 @@ delle tabelle sono in inglese (convenzione di Supabase), i testi per l'utente re
 | Tabella | A cosa serve | Sostituisce |
 | --- | --- | --- |
 | `auth.users` | Account (email, password con hash, sessioni). **Gestita da Supabase Auth**, non la tocchiamo | `config/credenzialiTest.ts` |
-| `profiles` | Dati pubblici/di profilo: nome, cognome, ruolo, membership, Discord | `PROFILO_TEST` |
+| `profiles` | Dati pubblici/di profilo: nome, cognome, livello, membership, Discord | `PROFILO_TEST` |
 | `modules` | I 7 moduli del percorso | `MODULI_BASE` |
 | `lessons` | Metadati delle lezioni (titolo, XP, ordine, gratuita o no). Il **testo resta in MDX** | frontmatter + lezioni finte del modulo 2 |
 | `quiz_questions` | Domande e opzioni dei quiz, **senza** la risposta giusta | `prova.domande` nel frontmatter |

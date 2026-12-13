@@ -29,10 +29,12 @@ dove condividere. Nessuna deve più imparare da sola. Il sito è **la porta e la
 Già in uso: **Next.js 16 (App Router) + TypeScript + Tailwind CSS v4** (tema in `app/globals.css` con `@theme`).
 Prima di scrivere codice Next.js leggi `AGENTS.md`: questa versione può differire da quella che conosci.
 
-Stato attuale: pagine Accedi (`/accedi`), Registrati (`/registrati`), Home riservata (`/home`) e pagine
-segnaposto del menu (`app/(riservata)/[sezione]`). Il login usa solo le credenziali di test in
-`config/credenzialiTest.ts`, con protezione solo lato browser (`app/(riservata)/layout.tsx`); la registrazione
-non salva dati. Entrambe le cose verranno sostituite da Supabase nella Fase 2.
+Autenticazione (Fase B1, branch `backend-auth`): **Supabase Auth**. Server Actions in `auth/azioni.ts` (accedi,
+registrati con conferma email, esci, password dimenticata/nuova), link delle email in `app/auth/conferma/route.ts`.
+`proxy.ts` rinnova la sessione e fa un primo filtro; la verifica vera è **sul server** con `verificaSessione()` di
+`lib/dal.ts`, chiamata da `app/(riservata)/layout.tsx` (le pagine riservate sono quindi dinamiche, mai HTML statico).
+Nel browser l'utente verificata si legge con `useUtente()` (`auth/contesto.ts`), solo per mostrare. Configurazione:
+`.env.local` (vedi `.env.example` e `docs/SUPABASE-SETUP.md`).
 
 Sezione **CTF Groups** (`/ctf`, `/ctf/[id]`): solo grafica, dati finti in `data/ctf-mock.ts` gestiti con lo stato
 React in `components/ctf/CtfProvider.tsx`; limiti in `config/ctf.ts`. Con Supabase si sostituiscono quei due file.
@@ -55,10 +57,11 @@ soluzioni pronte; mai dettagli di bug reali. Un file MDX è codice: solo contenu
 app/          pagine (App Router); app/(riservata)/ = pagine che richiedono il login
 components/   AuthLayout, Campo, Pulsante, Header, Footer, Logo, Segnaposto, RiquadroDiscord; ctf/, eventi/, meeting/, lezioni/ per le sezioni
 content/      lezioni/ in MDX (una cartella per modulo)
-auth/         AuthProvider + useAuth()
-config/       credenzialiTest.ts, sito.ts (voci menu e contatti), ctf.ts (limiti CTF Groups), links.ts (link esterni)
+auth/         azioni.ts (Server Actions di login), ProviderUtente + useUtente(), useModulo (moduli di accesso)
+config/       sito.ts (voci menu e contatti), ctf.ts (limiti CTF Groups), links.ts (link esterni)
 data/         ctf-mock.ts, eventi-mock.ts, meeting-mock.ts, lezioni-mock.ts (dati finti, da sostituire con Supabase)
-lib/          validazione.ts (regole dei campi, percorsoInterno contro gli open redirect)
+lib/          validazione.ts (regole dei campi, percorsoInterno contro gli open redirect), dal.ts (sessione sul server), supabase/ (client)
+proxy.ts      primo filtro delle pagine riservate + rinnovo della sessione Supabase
 public/       loghi SVG
 ```
 

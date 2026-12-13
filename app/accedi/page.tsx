@@ -1,61 +1,35 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { Suspense, useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
-import { useAuth } from '@/auth/contesto'
+import { useSearchParams } from 'next/navigation'
+import { Suspense } from 'react'
+import { accedi } from '@/auth/azioni'
+import { useModulo } from '@/auth/useModulo'
 import AuthLayout from '@/components/AuthLayout'
+import Avviso from '@/components/Avviso'
 import Campo from '@/components/Campo'
 import Pulsante from '@/components/Pulsante'
-import { percorsoInterno, validaEmail, validaPassword } from '@/lib/validazione'
+import { validaEmail, validaPassword } from '@/lib/validazione'
 
-type Valori = { email: string; password: string }
-
+// Accedi: email e password verificate da Supabase Auth SUL SERVER (auth/azioni.ts).
+// Dopo il login si torna alla pagina richiesta (?da=...), solo se è una pagina del sito.
 function ModuloAccedi() {
-  const [valori, setValori] = useState<Valori>({ email: '', password: '' })
-  const [errori, setErrori] = useState<Partial<Record<keyof Valori, string>>>({})
-  const [erroreLogin, setErroreLogin] = useState('')
-  const { utente, accedi } = useAuth()
-  const router = useRouter()
-  // Dopo il login si torna alla pagina riservata richiesta (?da=...), altrimenti alla home.
-  const destinazione = percorsoInterno(useSearchParams().get('da'))
-
-  // Chi ha già fatto il login non vede di nuovo questa pagina.
-  useEffect(() => {
-    if (utente) router.replace(destinazione)
-  }, [utente, router, destinazione])
-
-  function aggiorna(e: ChangeEvent<HTMLInputElement>) {
-    const { name, value } = e.target
-    setValori((v) => ({ ...v, [name]: value }))
-    if (errori[name as keyof Valori]) setErrori((er) => ({ ...er, [name]: '' }))
-    if (erroreLogin) setErroreLogin('')
-  }
-
-  function invia(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const nuoviErrori = {
-      email: validaEmail(valori.email),
-      password: validaPassword(valori.password),
-    }
-    setErrori(nuoviErrori)
-    if (Object.values(nuoviErrori).some(Boolean)) return
-
-    // Per ora confronta con le credenziali di test (config/credenzialiTest.ts).
-    if (!accedi(valori.email, valori.password)) setErroreLogin('Email o password non corretti')
-  }
-
-  if (utente) return null
+  const parametri = useSearchParams()
+  const { valori, aggiorna, onSubmit, errore, stato, inCorso } = useModulo(accedi, { email: '', password: '' }, (v) => ({
+    email: validaEmail(v.email),
+    password: validaPassword(v.password),
+  }))
+  const linkScaduto = parametri.get('errore') === 'link'
 
   return (
     <AuthLayout titolo="Accedi" sottotitolo="Bentornata nella community.">
-      {erroreLogin && (
-        <div role="alert" className="mb-5 rounded-lg border border-crimson bg-crimson/15 px-4 py-3 text-sm">
-          <span className="font-mono font-bold text-[#e0587f]">[errore]</span> {erroreLogin}
-        </div>
+      {stato.messaggio && <Avviso tipo="errore">{stato.messaggio}</Avviso>}
+      {linkScaduto && !stato.messaggio && (
+        <Avviso tipo="errore">Il link non è valido o è scaduto. Accedi oppure richiedine uno nuovo.</Avviso>
       )}
 
-      <form onSubmit={invia} noValidate className="space-y-5">
+      <form onSubmit={onSubmit} noValidate className="space-y-5">
+        <input type="hidden" name="da" value={parametri.get('da') ?? ''} />
         <Campo
           id="email"
           etichetta="Email"
@@ -64,7 +38,7 @@ function ModuloAccedi() {
           placeholder="nome@esempio.it"
           value={valori.email}
           onChange={aggiorna}
-          errore={errori.email}
+          errore={errore('email')}
         />
         <Campo
           id="password"
@@ -74,9 +48,14 @@ function ModuloAccedi() {
           placeholder="••••••••"
           value={valori.password}
           onChange={aggiorna}
-          errore={errori.password}
+          errore={errore('password')}
         />
-        <Pulsante>Accedi</Pulsante>
+        <p className="-mt-2 text-right text-sm">
+          <Link href="/password-dimenticata" className="text-text/60 hover:text-text hover:underline">
+            Password dimenticata?
+          </Link>
+        </p>
+        <Pulsante disabled={inCorso}>{inCorso ? 'Accesso in corso…' : 'Accedi'}</Pulsante>
       </form>
 
       <p className="mt-6 text-center text-sm text-text/70">
@@ -89,7 +68,7 @@ function ModuloAccedi() {
   )
 }
 
-// useSearchParams richiede un confine <Suspense> nelle pagine generate in anticipo.
+// useSearchParams richiede un confine <Suspense>.
 export default function Accedi() {
   return (
     <Suspense>

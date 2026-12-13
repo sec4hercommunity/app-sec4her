@@ -18,11 +18,11 @@ Questo repository contiene la **web app** di Sec4Her. Oggi l'app ha:
 - la pagina **Eventi** (`/eventi`) con iscrizione agli eventi e la pagina **Meeting** (`/meeting`) per prenotare
   una call con noi su Cal.com (con **dati finti** per ora);
 - la sezione **Lezioni** (`/lezioni`): il percorso in 7 moduli, con **8 lezioni vere in MDX** (modulo 1 "Basi di
-  rete e web" e modulo 2 "Vulnerabilità web"), quiz, flag, simulatore proxy, lucchetti e XP;
+  rete e web" e modulo 2 "Vulnerabilità web"), quiz, flag, simulatore proxy, lucchetti e XP; dA RIVEDERE aggiungere le note lezioni per non begginer
 - una **pagina segnaposto** per le altre voci del menu (About us, Bug Bounty Group, Contact us).
 
 > ⚠️ Il login funziona solo con delle **credenziali di test** e la registrazione **non salva dati**: il
-> collegamento a un database per gestire davvero gli account verrà fatto più avanti.
+> collegamento a un database per gestire davvero gli account verrà fatto più avanti. DA FARE 
 
 ### A che punto siamo
 
@@ -30,8 +30,8 @@ Il piano del progetto (`docs/architettura.md`) ha 5 fasi. Siamo in **Fase 1 – 
 
 | Fase | Obiettivo | Stato |
 | --- | --- | --- |
-| 0 | Community viva su Discord | Fuori dal sito |
-| **1** ⬅ | Landing + brand + 2-3 note pubbliche (MDX) online su Vercel | 🟡 In corso: brand, menu e lezioni MDX fatti; mancano landing pubblica, note senza login e Vercel |
+| 0 | Community viva su Discord | Fuori dal sito |  PUBLICARE  DISCOR PR LA COMUNITY
+| **1** ⬅ | Landing + brand + 2-3 note pubbliche (MDX) online su Vercel | 🟡 In corso: brand, menu e lezioni MDX fatti NON TUTTI; mancano landing pubblica, note senza login e Vercel |
 | 2 | Account: Supabase Auth + note riservate | ❌ Da fare (oggi c'è solo il login di test) |
 | 3 | Membership: Stripe + ruolo Discord | ❌ Da fare |
 | 4 | Rifinitura e pentest | 🟡 Eventi, Meeting e CTF Groups esistono già come sola grafica |
@@ -1290,3 +1290,6 @@ Branch `lezioni` (parte da `eventi-meeting`):
 - **Protezione delle pagine sul server** (middleware di Next.js) quando arriva Supabase.
 - Le altre parti previste nei PDF del progetto: **landing page pubblica**, **note pubbliche** in MDX,
   **membership** con Stripe e collegamento a **Discord**.
+
+
+https://discord.gg/Q3cqnQkA8 server sec4her

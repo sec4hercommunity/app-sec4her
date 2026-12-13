@@ -1,53 +1,40 @@
 'use client'
 
-import { useState, type ChangeEvent, type FormEvent } from 'react'
 import Link from 'next/link'
+import { registrati } from '@/auth/azioni'
+import { useModulo } from '@/auth/useModulo'
 import AuthLayout from '@/components/AuthLayout'
+import Avviso from '@/components/Avviso'
 import Campo from '@/components/Campo'
 import Pulsante from '@/components/Pulsante'
-import { PASSWORD_MIN, validaConferma, validaEmail, validaNome, validaPassword } from '@/lib/validazione'
+import { PASSWORD_MIN, validaCognome, validaConferma, validaEmail, validaNome, validaPassword } from '@/lib/validazione'
 
-type Valori = { nome: string; email: string; password: string; conferma: string }
-
-const VUOTO: Valori = { nome: '', email: '', password: '', conferma: '' }
-
+// Registrati: crea l'account su Supabase Auth (auth/azioni.ts) e manda l'email di conferma.
+// L'account si usa solo dopo aver cliccato il link nell'email.
 export default function Registrati() {
-  const [valori, setValori] = useState<Valori>(VUOTO)
-  const [errori, setErrori] = useState<Partial<Record<keyof Valori, string>>>({})
-  const [registrata, setRegistrata] = useState<string | null>(null)
+  const { valori, aggiorna, onSubmit, errore, stato, inCorso } = useModulo(
+    registrati,
+    { nome: '', cognome: '', email: '', password: '', conferma: '' },
+    (v) => ({
+      nome: validaNome(v.nome),
+      cognome: validaCognome(v.cognome),
+      email: validaEmail(v.email),
+      password: validaPassword(v.password),
+      conferma: validaConferma(v.password, v.conferma),
+    }),
+  )
 
-  function aggiorna(e: ChangeEvent<HTMLInputElement>) {
-    const { name, value } = e.target
-    setValori((v) => ({ ...v, [name]: value }))
-    if (errori[name as keyof Valori]) setErrori((er) => ({ ...er, [name]: '' }))
-  }
-
-  function invia(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const nuoviErrori = {
-      nome: validaNome(valori.nome),
-      email: validaEmail(valori.email),
-      password: validaPassword(valori.password),
-      conferma: validaConferma(valori.password, valori.conferma),
-    }
-    setErrori(nuoviErrori)
-    if (Object.values(nuoviErrori).some(Boolean)) return
-
-    // Per ora nessun salvataggio: il collegamento al database arriverà dopo.
-    setRegistrata(valori.nome.trim())
-    setValori(VUOTO)
-  }
-
-  if (registrata) {
+  if (stato.fatto) {
     return (
-      <AuthLayout titolo="Account creato">
-        <div role="status" className="rounded-lg border border-hack/50 bg-hack/10 px-4 py-4">
-          <p className="font-mono font-bold text-hack">[ok] Registrazione completata</p>
-          <p className="mt-2 text-sm text-text/80">
-            Benvenuta, {registrata}! Il tuo account è stato creato. (Per ora è una demo: i dati non vengono
-            ancora salvati.)
+      <AuthLayout titolo="Controlla la tua email">
+        <Avviso tipo="ok">
+          <p className="font-mono font-bold text-hack">[ok] Ci siamo quasi, {valori.nome.trim()}!</p>
+          <p className="mt-2">
+            Ti abbiamo mandato un link a <strong className="text-text">{valori.email.trim()}</strong>: aprilo per
+            confermare l&apos;account. Poi potrai accedere.
           </p>
-        </div>
+          <p className="mt-2 text-text/60">Non la trovi? Guarda anche nello spam.</p>
+        </Avviso>
         <Link
           href="/accedi"
           className="mt-6 block w-full rounded-lg bg-brand px-4 py-3 text-center font-mono font-bold text-white transition hover:bg-[#7d58ea]"
@@ -60,17 +47,31 @@ export default function Registrati() {
 
   return (
     <AuthLayout titolo="Registrati" sottotitolo="Entra nella community. Nessuna impara da sola.">
-      <form onSubmit={invia} noValidate className="space-y-5">
-        <Campo
-          id="nome"
-          etichetta="Nome"
-          type="text"
-          autoComplete="given-name"
-          placeholder="Il tuo nome"
-          value={valori.nome}
-          onChange={aggiorna}
-          errore={errori.nome}
-        />
+      {stato.messaggio && <Avviso tipo="errore">{stato.messaggio}</Avviso>}
+
+      <form onSubmit={onSubmit} noValidate className="space-y-5">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Campo
+            id="nome"
+            etichetta="Nome"
+            type="text"
+            autoComplete="given-name"
+            placeholder="Il tuo nome"
+            value={valori.nome}
+            onChange={aggiorna}
+            errore={errore('nome')}
+          />
+          <Campo
+            id="cognome"
+            etichetta="Cognome"
+            type="text"
+            autoComplete="family-name"
+            placeholder="Il tuo cognome"
+            value={valori.cognome}
+            onChange={aggiorna}
+            errore={errore('cognome')}
+          />
+        </div>
         <Campo
           id="email"
           etichetta="Email"
@@ -79,7 +80,7 @@ export default function Registrati() {
           placeholder="nome@esempio.it"
           value={valori.email}
           onChange={aggiorna}
-          errore={errori.email}
+          errore={errore('email')}
         />
         <Campo
           id="password"
@@ -89,7 +90,7 @@ export default function Registrati() {
           placeholder={`Almeno ${PASSWORD_MIN} caratteri`}
           value={valori.password}
           onChange={aggiorna}
-          errore={errori.password}
+          errore={errore('password')}
         />
         <Campo
           id="conferma"
@@ -99,9 +100,9 @@ export default function Registrati() {
           placeholder="Ripeti la password"
           value={valori.conferma}
           onChange={aggiorna}
-          errore={errori.conferma}
+          errore={errore('conferma')}
         />
-        <Pulsante>Crea account</Pulsante>
+        <Pulsante disabled={inCorso}>{inCorso ? 'Creazione in corso…' : 'Crea account'}</Pulsante>
       </form>
 
       <p className="mt-6 text-center text-sm text-text/70">

@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import { useAuth } from '@/auth/contesto'
+import { useUtente } from '@/auth/contesto'
 import { MAX_GRUPPI_PER_CTF, MAX_MEMBRI_PER_GRUPPO } from '@/config/ctf'
 import { CTF_INIZIALI, GRUPPI_INIZIALI } from '@/data/ctf-mock'
 import { nomeDaEmail, nuovoId, type Ctf, type Gruppo, type Membro } from '@/lib/ctf'
@@ -35,9 +35,10 @@ export function gruppoDellUtente(gruppi: Gruppo[], ctfId: string, email: string 
 export default function CtfProvider({ children }: { children: ReactNode }) {
   const [ctf, setCtf] = useState<Ctf[]>(CTF_INIZIALI)
   const [gruppi, setGruppi] = useState<Gruppo[]>(GRUPPI_INIZIALI)
-  const { utente } = useAuth()
-  // Per ora l'utente attuale è quella delle credenziali di test.
-  const utenteAttuale = utente ? { email: utente, nome: nomeDaEmail(utente) } : null
+  const utente = useUtente()
+  // L'utente loggata (verificata dal server). Gruppi e CTF restano dati finti finché non arriva la Fase B5.
+  const nomeCompleto = `${utente.nome} ${utente.cognome}`.trim()
+  const utenteAttuale: Membro | null = { email: utente.email, nome: nomeCompleto || nomeDaEmail(utente.email) }
 
   function aggiungiCtf(dati: Omit<Ctf, 'id'>) {
     const nuovo = { ...dati, id: nuovoId(dati.nome) }

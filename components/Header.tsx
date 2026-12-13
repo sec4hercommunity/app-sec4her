@@ -1,17 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { useAuth } from '@/auth/contesto'
+import { esci } from '@/auth/azioni'
 import { VOCI_MENU } from '@/config/sito'
 import Logo from './Logo'
 
 export default function Header() {
   const [aperto, setAperto] = useState(false)
   const contenitore = useRef<HTMLDivElement>(null)
-  const { esci } = useAuth()
-  const router = useRouter()
 
   // Chiude il menu cliccando fuori o premendo Esc.
   useEffect(() => {
@@ -32,11 +29,6 @@ export default function Header() {
     }
   }, [aperto])
 
-  function logout() {
-    setAperto(false)
-    esci()
-    router.replace('/accedi')
-  }
 
   return (
     <header className="sticky top-0 z-20 border-b-2 border-crimson bg-ink">
@@ -76,13 +68,23 @@ export default function Header() {
                 ))}
               </ul>
               <div className="border-t border-white/10 p-2">
+                {/* Il mio profilo: nome e cognome dalla tabella profiles (fase B2) */}
+                <Link
+                  href="/profilo"
+                  onClick={() => setAperto(false)}
+                  className="block rounded-lg px-3 py-2.5 font-mono text-sm font-bold text-text transition hover:bg-brand/20 hover:text-white"
+                >
+                  ⚙ Il mio profilo
+                </Link>
+                {/* Esci: chiude la sessione sul server (auth/azioni.ts) e torna ad Accedi */}
+                <form action={esci}>
                 <button
-                  type="button"
-                  onClick={logout}
+                  type="submit"
                   className="w-full cursor-pointer rounded-lg px-3 py-2.5 text-left font-mono text-sm font-bold text-[#e0587f] transition hover:bg-crimson/20"
                 >
                   ⏻ Esci
                 </button>
+                </form>
               </div>
             </nav>
           )}

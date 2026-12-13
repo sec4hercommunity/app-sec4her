@@ -34,3 +34,9 @@ export function percorsoInterno(percorso: string | null | undefined, ripiego = '
   if (!percorso || !percorso.startsWith('/') || percorso.startsWith('//') || percorso.startsWith('/\\')) return ripiego
   return percorso
 }
+
+export function validaCognome(cognome: string): string {
+  if (!cognome.trim()) return 'Inserisci il tuo cognome.'
+  if (cognome.trim().length < 2) return 'Il cognome deve contenere almeno 2 caratteri.'
+  return ''
+}

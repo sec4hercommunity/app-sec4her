@@ -1,21 +1,14 @@
 'use client'
 
 import { createContext, useContext } from 'react'
+import type { Profilo } from '@/lib/dal'
 
-export type Auth = {
-  // undefined = sto ancora leggendo la sessione; null = nessun login; stringa = email dell'utente.
-  utente: string | null | undefined
-  accedi: (email: string, password: string) => boolean
-  esci: () => void
-  // true se l'ultimo cambio è stato un "Esci" (e non un accesso diretto a una pagina riservata).
-  uscitaVolontaria: () => boolean
-}
+// L'utente loggata, letta e VERIFICATA sul server (lib/dal.ts) dal layout delle pagine riservate e passata
+// ai componenti del browser. Serve solo a MOSTRARE (es. nome precompilato): ogni decisione resta al server.
+export const ContestoUtente = createContext<Profilo | null>(null)
 
-export const AuthContext = createContext<Auth | null>(null)
-
-// Restituisce { utente, accedi, esci } dal provider in AuthProvider.tsx.
-export function useAuth(): Auth {
-  const auth = useContext(AuthContext)
-  if (!auth) throw new Error('useAuth va usato dentro <AuthProvider>')
-  return auth
+export function useUtente(): Profilo {
+  const utente = useContext(ContestoUtente)
+  if (!utente) throw new Error('useUtente va usato dentro le pagine riservate (app/(riservata)/layout.tsx)')
+  return utente
 }
