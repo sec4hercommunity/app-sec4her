@@ -103,10 +103,37 @@ Con `npm run dev` avviato:
 Finché non fai questo passo gli account funzionano, ma nessuno ha un profilo: l'app ripiega sui dati
 dell'account e tratta tutte come `member` senza abbonamento.
 
+Ci sono due strade. La prima volta va bene qualsiasi delle due; **dalla seconda migrazione in poi conviene
+la CLI**, perché tiene allineati i database di tutte e due senza che nessuna debba ricordarsi cosa ha applicato.
+
+### Strada A — la CLI (consigliata)
+
+La CLI è già installata nel progetto (`npm install` la porta con sé). Serve **una volta sola**:
+
+```bash
+npx supabase login                                  # si apre il browser: autorizza
+npx supabase link --project-ref amentxvlfwsxybmxccbz  # chiede la password del database
+```
+
+La password del database è quella generata alla creazione del progetto (quella salvata nel password manager).
+Viene conservata in locale in `supabase/.temp/`, che è **già ignorata da git**.
+
+Da lì in poi, per applicare tutte le migrazioni che mancano:
+
+```bash
+npx supabase migration list   # cosa è applicato e cosa no
+npx supabase db push          # applica quelle mancanti
+```
+
+### Strada B — copiaincolla dal pannello
+
 1. Nel progetto Supabase apri **SQL Editor** → **New query**.
-2. Copia **tutto** il contenuto di `supabase/migrations/0001_profiles.sql` e incollalo.
+2. Copia **tutto** il contenuto di `supabase/migrations/20261213120000_profiles.sql` e incollalo.
 3. **Run**. Il file è scritto per poter essere rieseguito senza danni, quindi se lo lanci due volte non rompi niente.
 4. Controlla in **Table Editor** che la tabella `profiles` ci sia, con il lucchetto **RLS enabled**.
+
+> ⚠️ Se usi la strada B, la CLI non sa che quella migrazione è stata applicata. Per allinearla:
+> `npx supabase migration repair --status applied 20261213120000`
 
 Cosa crea: la tabella `profiles`, il trigger che crea il profilo da sola a ogni registrazione, la funzione
 `is_admin()`, le regole RLS e i **permessi per colonna** che impediscono a un'utente di farsi `admin` o di

@@ -85,7 +85,7 @@ Zero tabelle create, zero RLS, zero SQL.
 - [ ] **3.** **Commit + PR di `backend-auth` su `main`** ← *la cosa più urgente in assoluto*
 - [ ] **4.** Deploy su Vercel (per smettere di lavorare al buio)
 - [x] **5.** **Fase B2 — profiles**: trigger alla registrazione + RLS → **codice scritto il 13/12**
-      → `supabase/migrations/0001_profiles.sql` (tabella, trigger, `is_admin()`, RLS, permessi per colonna)
+      → `supabase/migrations/20261213120000_profiles.sql` (tabella, trigger, `is_admin()`, RLS, permessi per colonna)
       → `lib/dal.ts`: `profiloCorrente()`, `verificaProfilo()`, `verificaAdmin()`
       → pagina `/profilo` con Server Action per cambiare nome e cognome
       - [ ] **resta da fare da te:** applicare il file SQL nel SQL Editor di Supabase (passo 6 di `docs/SUPABASE-SETUP.md`)
