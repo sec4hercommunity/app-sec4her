@@ -102,6 +102,11 @@ npm run lint      # controllo del codice (oxlint)
 
 ## Regole di lavoro
 
+- **Tracker sempre aggiornato**: il progetto ha una mappa visiva in `../sec4her-tracker` (fuori dal repo).
+  A ogni modifica che cambia lo stato di qualcosa — una fase chiusa, una tabella creata, una lezione
+  scritta, un pezzo che diventa obsoleto — si aggiorna **`../sec4her-tracker/dati/progetto.js`** (l'unico
+  file da toccare: tutto il resto si ricalcola) e la data in `aggiornato`. Una modifica all'app senza la
+  riga corrispondente nel tracker è una modifica incompleta. Istruzioni in `../sec4her-tracker/LEGGIMI.md`.
 - **Un modulo alla volta**: si finisce e si **testa** un modulo prima di passare al successivo.
 - **Commit e push alla fine di ogni attività.**
 - Lavoriamo in due, ognuna sul proprio branch separato. Mai committare direttamente su `main`.
