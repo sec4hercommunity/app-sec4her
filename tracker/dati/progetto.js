@@ -47,7 +47,7 @@ window.PROGETTO = {
     {
       nome: 'Tabelle del database',
       stato: 'corso',
-      nota: 'Fatta: profiles (con RLS e permessi per colonna). Mancano: lessons, events, ctf, subscriptions.',
+      nota: '13 tabelle create e protette: profiles, modules, lessons, quiz_questions, lesson_secrets, lesson_progress, lesson_attempts, events, event_private, event_registrations, ctfs, ctf_groups, ctf_group_members. Manca solo subscriptions (fase B7, gennaio).',
     },
     {
       nome: 'Impostazioni Auth nel pannello',
@@ -135,9 +135,11 @@ window.PROGETTO = {
         { nome: 'is_admin()', stato: 'fatto', fase: 'B2', nota: 'Pronta ma ancora non usata da nessuna pagina: serve dalla Fase B6. Oggi si diventa admin solo con una riga SQL.' },
         { nome: 'Migrazioni versionate (CLI)', stato: 'fatto', nota: 'Supabase CLI collegata: le migrazioni stanno nel repo e si applicano con un comando, invece del copiaincolla nel pannello.' },
         { nome: 'Test RLS con due account', stato: 'manca', nota: 'Le due prove che contano — A non legge il profilo di B, A non riesce a farsi admin — vanno fatte con due account veri. Finora verificato solo da anonima.' },
-        { nome: 'lessons + progressi + XP', stato: 'manca', fase: 'B3', nota: 'Il cuore del prodotto. Oggi XP e lezioni completate vivono solo nel browser: si perdono, e si possono falsificare.' },
-        { nome: 'events + iscrizioni', stato: 'manca', fase: 'B4', nota: 'Serve il controllo dei posti con blocco della riga, altrimenti due persone prendono lo stesso ultimo posto.' },
-        { nome: 'ctfs + gruppi', stato: 'manca', fase: 'B5', nota: 'I limiti (5 gruppi, 5 membri, 1 gruppo per CTF) oggi stanno solo nel browser.' },
+        { nome: 'lessons + progressi + XP', stato: 'corso', fase: 'B3', nota: 'TABELLE FATTE il 13/12: modules, lessons, quiz_questions, lesson_secrets, lesson_progress, lesson_attempts, vista user_xp. Pi\u00f9 le funzioni verifica_quiz, verifica_flag e completa_lezione, con freno a 10 tentativi al minuto. Resta da collegare l\u2019app alle tabelle e da caricare i contenuti.' },
+        { nome: 'events + iscrizioni', stato: 'corso', fase: 'B4', nota: 'TABELLE FATTE il 13/12: events, event_private, event_registrations, con iscriviti_evento (blocco della riga sull\u2019ultimo posto), annulla_iscrizione, link_call e conteggi_iscrizioni. Resta da collegare l\u2019app e inserire gli eventi veri.' },
+        { nome: 'ctfs + gruppi', stato: 'corso', fase: 'B5', nota: 'TABELLE FATTE il 13/12: ctfs, ctf_groups, ctf_group_members con aggiungi_ctf, crea_gruppo, unisciti_gruppo, esci_gruppo. I limiti 5 gruppi / 5 membri / 1 gruppo per CTF ora sono regole del database, non del browser. Resta da collegare l\u2019app.' },
+        { nome: 'Collegare l\u2019app alle tabelle', stato: 'manca', fase: 'B3-B5', nota: 'Le tabelle ci sono e sono protette, ma l\u2019app legge ancora da data/*-mock.ts. \u00c8 questo il passo che fa sparire i dati finti.' },
+        { nome: 'Caricare i dati veri', stato: 'manca', nota: 'Le tabelle sono vuote: vanno inseriti i 7 moduli, le 8 lezioni con le loro soluzioni, gli eventi e i CTF.' },
         { nome: 'subscriptions', stato: 'manca', fase: 'B7', nota: 'Scritta solo dal webhook Stripe firmato. Rimandato a gennaio.' },
       ],
     },
@@ -154,7 +156,7 @@ window.PROGETTO = {
         { nome: 'Niente open redirect', stato: 'fatto', nota: 'percorsoInterno() in lib/validazione.ts: ?da=//sito-esterno finisce su /home.' },
         { nome: 'Pagine riservate mai statiche', stato: 'fatto', nota: 'Sono tutte dinamiche: senza login non esiste HTML scaricabile con il contenuto.' },
         { nome: 'Validazione rifatta sul server', stato: 'fatto', nota: 'Le regole del browser si aggirano: le Server Action le rieseguono tutte.' },
-        { nome: 'Quiz e flag verificati nel browser', stato: 'manca', fase: 'B3', nota: 'GRAVE per una scuola di hacking: oggi un curl sulla lezione restituisce la flag in chiaro nell’HTML. Vanno spostati sul server.' },
+        { nome: 'Quiz e flag verificati sul server', stato: 'corso', fase: 'B3', nota: 'DATABASE PRONTO il 13/12: le soluzioni stanno in lesson_secrets, che nessun ruolo del browser pu\u00f2 leggere (verificato dal vivo), e la flag \u00e8 salvata come hash bcrypt, quindi nemmeno dal database si risale alla flag. Manca il passo finale: togliere le soluzioni dal frontmatter MDX e far chiamare all\u2019app le funzioni di verifica.' },
         { nome: 'Header di sicurezza (CSP)', stato: 'manca', fase: 'B9', nota: 'Nessun Content-Security-Policy configurato.' },
         { nome: 'Limiti di frequenza nostri', stato: 'manca', fase: 'B9', nota: 'Oggi ci si appoggia a quelli di Supabase (il 429 è gestito). Serviranno per i tentativi sulle flag.' },
         { nome: 'Pentest interno', stato: 'manca', fase: 'B9', nota: 'Checklist già scritta in docs/TEST-CHECKLIST.md. Da fare prima del lancio.' },
@@ -280,7 +282,7 @@ window.PROGETTO = {
       periodo: '21 → 27 dicembre',
       titolo: 'Il cuore',
       voci: [
-        { nome: 'Fase B3: lezioni, quiz e XP sul server', stato: 'manca' },
+        { nome: 'Fase B3: lezioni, quiz e XP sul server', stato: 'corso' },
         { nome: 'Header di sicurezza e limiti di frequenza', stato: 'manca' },
         { nome: '2-3 lezioni OWASP nuove', stato: 'manca' },
       ],
@@ -289,7 +291,7 @@ window.PROGETTO = {
       periodo: '28 → 31 dicembre',
       titolo: 'Chiudere',
       voci: [
-        { nome: 'Fase B5 CTF (oppure B4 eventi, non entrambe)', stato: 'manca' },
+        { nome: 'Fase B5 CTF (oppure B4 eventi, non entrambe)', stato: 'corso' },
         { nome: 'Pentest interno con la checklist', stato: 'manca' },
       ],
     },
@@ -307,12 +309,13 @@ window.PROGETTO = {
      PROSSIMO PASSO — cosa fare adesso, se apri questa pagina e non ricordi.
      -------------------------------------------------------------------------- */
   prossimo: {
-    titolo: 'Finire la configurazione di Supabase',
+    titolo: 'Provare le tabelle appena create, poi collegare l\u2019app',
     passi: [
-      'Pannello Supabase → Authentication → Email: password minima da 6 a 8.',
-      'Authentication → URL Configuration → Redirect URLs: aggiungi http://localhost:3000/auth/conferma',
-      'Authentication → Emails → Templates: incolla i due template italiani da docs/SUPABASE-SETUP.md §4.',
-      'Poi: cancellazione account e pagina privacy (sono obblighi di legge, non rifiniture).',
+      'Test RLS con due account A e B: A non deve leggere i dati di B, nessuna deve riuscire a farsi admin.',
+      'Provare i limiti: 6\u00ba gruppo CTF rifiutato, 6\u00ba membro rifiutato, ultimo posto evento a due browser insieme.',
+      'Restano aperte dal pannello Supabase: password minima 8, Redirect URL /auth/conferma, template email in italiano.',
+      'Poi: collegare l\u2019app alle tabelle (oggi legge ancora i dati finti) e caricare moduli e lezioni veri.',
+      'Sempre in sospeso, e sono obblighi di legge: cancellazione account e pagina privacy.',
     ],
   },
 }
