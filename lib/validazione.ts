@@ -35,9 +35,18 @@ export function validaNome(nome: string): string {
 
 // Accetta solo percorsi interni al sito (es. "/eventi") per il ritorno dopo il login:
 // blocca "//sito.com", "https://..." e simili (open redirect).
+//
+// ⚠️ I caratteri di controllo vanno tolti PRIMA dei controlli, non dopo. I browser e new URL()
+// cancellano tabulazioni e a capo dagli indirizzi, quindi "/<TAB>//sito.com" passava i controlli
+// qui sotto (inizia con "/" e non con "//") ma diventava "//sito.com" al momento del redirect,
+// cioè un altro sito. Arrivava come ?da=/%09//sito.com, che searchParams decodifica in un TAB vero.
 export function percorsoInterno(percorso: string | null | undefined, ripiego = '/home'): string {
-  if (!percorso || !percorso.startsWith('/') || percorso.startsWith('//') || percorso.startsWith('/\\')) return ripiego
-  return percorso
+  if (!percorso) return ripiego
+  // I caratteri di controllo qui si cercano apposta: è il punto della difesa.
+  // eslint-disable-next-line no-control-regex
+  const pulito = percorso.replace(/[\u0000-\u001F\u007F]/g, '')
+  if (!pulito.startsWith('/') || pulito.startsWith('//') || pulito.startsWith('/\\')) return ripiego
+  return pulito
 }
 
 export function validaCognome(cognome: string): string {

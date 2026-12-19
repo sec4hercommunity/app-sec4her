@@ -17,7 +17,7 @@
 window.PROGETTO = {
   nome: 'Sec4Her',
   slogan: 'HACK THE FUTURE',
-  aggiornato: '2026-12-13',
+  aggiornato: '2026-12-19',
   scadenza: '2026-12-31',
 
   // Il motore: cosa è, in una frase.
@@ -93,7 +93,7 @@ window.PROGETTO = {
       orbita: 1,
       descrizione: 'Lo scheletro tecnico su cui sta in piedi tutto il resto.',
       nodi: [
-        { nome: 'Next.js 16.5.1', stato: 'fatto', nota: 'Aggiornato il 13/12 dalla 16.4.2, che aveva 7 vulnerabilità note. Ora npm audit riporta 0 vulnerabilità.' },
+        { nome: 'Next.js 16.5.3', stato: 'fatto', nota: 'Aggiornato il 19/12 (16.5.1 \u2192 16.5.3) insieme a Supabase, TypeScript e oxlint. npm audit: 0 vulnerabilit\u00e0.' },
         { nome: 'TypeScript + Tailwind v4', stato: 'fatto', nota: 'Tema del brand in app/globals.css con @theme.' },
         { nome: 'Build e lint puliti', stato: 'fatto', nota: 'npm run build e npm run lint passano entrambi. 41 pagine.' },
         { nome: 'Contenuti MDX', stato: 'fatto', nota: 'Le lezioni sono file MDX letti dal server, con componenti dedicati.' },
@@ -153,7 +153,7 @@ window.PROGETTO = {
       nodi: [
         { nome: 'Password mai gestite a mano', stato: 'fatto', nota: 'Hashing e sessioni li fa Supabase Auth.' },
         { nome: 'Segreti fuori da GitHub', stato: 'fatto', nota: 'Verificato: .env.local e supabase/.temp/ sono ignorati da git, e nessuna chiave compare nei commit.' },
-        { nome: 'Niente open redirect', stato: 'fatto', nota: 'percorsoInterno() in lib/validazione.ts: ?da=//sito-esterno finisce su /home.' },
+        { nome: 'Niente open redirect', stato: 'fatto', nota: 'percorsoInterno() in lib/validazione.ts. Il 19/12 la revisione di sicurezza ha trovato un bypass: \u201c/<TAB>//sito.com\u201d passava i controlli, ma i browser cancellano le tabulazioni dagli indirizzi e diventava \u201c//sito.com\u201d, cioè un altro sito. Arrivava come ?da=/%09//sito.com. Corretto togliendo i caratteri di controllo PRIMA dei controlli; 13 varianti d\u2019attacco riprovate, tutte bloccate.' },
         { nome: 'Pagine riservate mai statiche', stato: 'fatto', nota: 'Sono tutte dinamiche: senza login non esiste HTML scaricabile con il contenuto.' },
         { nome: 'Validazione rifatta sul server', stato: 'fatto', nota: 'Le regole del browser si aggirano: le Server Action le rieseguono tutte.' },
         { nome: 'Quiz e flag verificati sul server', stato: 'corso', fase: 'B3', nota: 'DATABASE PRONTO il 13/12: le soluzioni stanno in lesson_secrets, che nessun ruolo del browser pu\u00f2 leggere (verificato dal vivo), e la flag \u00e8 salvata come hash bcrypt, quindi nemmeno dal database si risale alla flag. Manca il passo finale: togliere le soluzioni dal frontmatter MDX e far chiamare all\u2019app le funzioni di verifica.' },
