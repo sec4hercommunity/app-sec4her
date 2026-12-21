@@ -46,6 +46,15 @@ html, body {
 .marchio span { color: var(--brand); }
 .slogan { font-family: var(--mono); font-size: 10px; letter-spacing: .3em; color: rgba(226,232,240,.45); }
 
+/* ---------- Collegamento tra le due pagine del tracker ---------- */
+.collega {
+  font-family: var(--mono); font-size: 11.5px; text-decoration: none;
+  padding: 7px 12px; border-radius: 8px;
+  background: rgba(255,255,255,.04); border: 1px solid var(--bordo);
+  color: rgba(226,232,240,.8); white-space: nowrap;
+}
+.collega:hover { background: rgba(109,68,224,.22); border-color: var(--brand); color: #fff; }
+
 /* ---------- Indicatori ---------- */
 #indicatori { display: flex; gap: 10px; margin-left: auto; flex-wrap: wrap; }
 .tile {

@@ -63,7 +63,8 @@ data/         ctf-mock.ts, eventi-mock.ts, meeting-mock.ts, lezioni-mock.ts (dat
 lib/          validazione.ts (regole dei campi, percorsoInterno contro gli open redirect), dal.ts (sessione sul server), supabase/ (client)
 proxy.ts      primo filtro delle pagine riservate + rinnovo della sessione Supabase
 public/       loghi SVG
-tracker/      mappa visiva dello stato del progetto (si apre a parte, non fa parte dell'app)
+tracker/      due pagine da aprire a parte (non fanno parte dell'app): index.html = mappa 3D dello stato,
+              infrastruttura.html = disegno dei componenti (dati in dati/progetto.js e dati/infrastruttura.js)
 ```
 
 ## Sicurezza — priorità assoluta

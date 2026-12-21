@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sec4Her · Infrastruttura</title>
+<link rel="stylesheet" href="css/stile.css">
+<link rel="stylesheet" href="css/infra.css">
+</head>
+<body>
+
+<header id="infra-testa">
+  <div>
+    <div class="marchio">SEC4HER <span>·</span> INFRASTRUTTURA</div>
+    <div class="slogan">DI COSA È FATTA L'APP</div>
+  </div>
+  <a class="collega" href="index.html">◉&nbsp; Mappa dello stato (3D)</a>
+</header>
+
+<div id="infra-corpo">
+
+  <p class="intro" id="intro"></p>
+  <p class="intro-aiuto">
+    Clicca una scatola per sapere cos’è · scegli un percorso per vedere quali pezzi entrano in gioco ·
+    aggiornato al <span id="aggiornato"></span>
+  </p>
+
+  <div id="percorsi">
+    <h3 class="sez">I percorsi · cosa succede davvero, passo per passo</h3>
+    <div id="percorsi-b"></div>
+  </div>
+
+  <div id="infra-legenda">
+    <span class="leg"><span class="pallino" style="background:#1F8A4C"></span><span class="sim">✓</span> Fatto</span>
+    <span class="leg"><span class="pallino" style="background:#cf8f30"></span><span class="sim">◐</span> In corso</span>
+    <span class="leg"><span class="pallino" style="background:#e0587f"></span><span class="sim">✕</span> Manca</span>
+    <span class="leg"><span class="pezzo-chi nostro">nostro</span> lo scriviamo noi</span>
+    <span class="leg"><span class="pezzo-chi">noleggiato</span> è un servizio</span>
+  </div>
+
+  <div id="fasce"></div>
+
+</div>
+
+<aside id="pannello">
+  <button id="chiudi" title="Chiudi">✕</button>
+  <div id="pannello-testa">
+    <h2 class="p-titolo" id="p-titolo"></h2>
+    <p class="p-desc" id="p-desc"></p>
+  </div>
+  <div id="pannello-corpo"></div>
+</aside>
+
+<!-- I dati dell'infrastruttura: È QUESTO il file da modificare -->
+<script src="dati/infrastruttura.js"></script>
+<script src="js/infra.js"></script>
+</body>
+</html>
