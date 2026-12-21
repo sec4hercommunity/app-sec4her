@@ -122,4 +122,5 @@ Leggerli quando serve, invece di indovinare:
 
 - `docs/architettura.md` — principio guida, flusso utente, stack, data model, sicurezza, fasi, costi.
 - `docs/struttura-corsi.md` — filosofia, percorso formativo (moduli 1-7), modello di sessione, formato dei contenuti.
+- `docs/PUBBLICARE-ONLINE.md` — come il sito va su internet: Vercel, variabili d’ambiente, Redirect URL, dominio.
 - I PDF originali sono nella stessa cartella.

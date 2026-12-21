@@ -1,24 +1,36 @@
 # Sec4Her — Next steps
 
-_Checklist operativa, 13 dicembre 2026. Da spuntare passo per passo._
-_Fonti: `docs/PIANO-BACKEND.md` (schema e fasi), `docs/SUPABASE-SETUP.md` (procedura Supabase), `docs/TEST-CHECKLIST.md` (pentest)._
+_Checklist operativa. Creata il 13 dicembre 2026, **riscritta il 21 dicembre**. Da spuntare passo per passo._
+_Fonti: `docs/PIANO-BACKEND.md` (schema e fasi), `docs/SUPABASE-SETUP.md` (procedura Supabase), `docs/PUBBLICARE-ONLINE.md` (come si va online), `docs/TEST-CHECKLIST.md` (pentest)._
 
-> **Scadenza: 31 dicembre 2026** → restano **18 giorni** per sviluppo **e** contenuti.
+> **Obiettivo: entro il 31 dicembre le cose difficili sono finite** → restano **11 giorni**.
+> Poi **1 → 11 gennaio** per pannello, rifinitura e contenuti. Ritmo dichiarato: **12 ore al giorno**.
 
 ---
 
-## 0. I 3 blocchi da sciogliere subito 🔴
+## 0. I blocchi veri, al 21 dicembre 🔴
 
-Finché questi tre restano aperti, non si va avanti: l'app **non si apre nemmeno in locale**.
+I tre blocchi di inizio dicembre sono **sciolti**: Supabase creato, `.env.local` in piedi, 48 commit
+spinti su GitHub, 13 tabelle con RLS attiva, open redirect chiuso. Restano questi.
 
-- [ ] **`main` ha un solo commit.** I 39 commit di `backend-auth` (lezioni, home, CTF, eventi, about, note…) non sono mai stati mergiati. Nessuna PR mai aperta. **Se si rompe il portatile, si perde tutto.**
-- [ ] **`.env.local` non esiste.** Il progetto Supabase non è mai stato creato → **serve il tuo account, non posso farlo io**: è il passo 2 qui sotto.
-      ✅ *Il 503 su ogni pagina però è risolto*: ora in sviluppo parte la **modalità vetrina** e la grafica si vede lo stesso (`config/vetrina.ts`).
-- [ ] **Fase B1 non committata.** 31 file tra modificati e nuovi, solo sul disco.
+- [ ] **`main` ha ancora un solo commit.** 48 commit vivono su `backend-auth`, mai revisionati né uniti.
+      **Blocca la pubblicazione**: Vercel pubblica `main`, quindi oggi il sito pubblico sarebbe la
+      versione vuota di settembre.
+- [ ] **Risposte dei quiz e flag viaggiano nel browser.** `components/lezione/Prova.tsx` confronta nel
+      client: chiunque abbia un account — e la registrazione è libera — legge tutte le soluzioni.
+      Il database è pronto dal 13/12 (`lesson_secrets`, `verifica_quiz`, `verifica_flag`), **manca solo
+      il collegamento dell'app**. È l'unico buco di sicurezza vero ancora aperto.
+- [ ] **Non esiste una landing pubblica.** `/` rimanda a `/home`, che è riservata: chi arriva senza
+      account vede solo "Accedi". È il deliverable della **Fase 1** e manca.
+- [ ] **Cancellazione account e pagina privacy**: obblighi di legge (GDPR art. 17 e art. 13) dal momento
+      in cui si registra una persona vera. Mancano entrambe.
 
-Più uno arancione:
+Più tre cose che **solo tu** puoi fare, nel pannello Supabase (io non ho accesso al pannello):
 
-- [x] ~~**Next.js 16.4.2 → 7 advisory di sicurezza**~~ → **risolto il 13/12**: aggiornato a **16.5.1** + tutte le altre librerie all'ultima versione. `npm audit` → **0 vulnerabilità**.
+- [ ] Password minima → **8**
+- [ ] Redirect URL → `http://localhost:3000/auth/conferma`
+- [ ] **Template email in italiano** — *non facoltativo*: quelli standard non passano da `/auth/conferma`,
+      quindi il link di conferma non apre la sessione. HTML pronto in `docs/SUPABASE-SETUP.md` §4.
 
 ---
 
@@ -73,42 +85,61 @@ Zero tabelle create, zero RLS, zero SQL.
 
 ---
 
-## 3. Piano fino al 31 dicembre
+## 3. Il piano, 21 dicembre → 11 gennaio
 
-> **La verità sui tempi:** B2→B9 completo + i contenuti in 18 giorni **non ci sta**. Stripe + webhook + bot Discord + pannello admin da soli valgono più di due settimane.
-> **Il taglio giusto è la monetizzazione**: in `CLAUDE.md` è già Fase 3 e **non serve per andare online**.
+> Tre settimane piene a 12 ore al giorno sono **circa 250 ore**. Con quel budget B2→B6 ci sta davvero:
+> quello che resta fuori di proposito è solo la **monetizzazione** (Stripe + bot Discord), che in
+> `CLAUDE.md` è già Fase 3 e **non serve per andare online**.
+>
+> L'ordine non è casuale: prima si va online (altrimenti si lavora al buio e nessuna può provare),
+> poi si chiude il buco di sicurezza, poi si collega il resto, poi la legge, poi i contenuti.
 
-### Settimana 1 — 13→20 dicembre · sbloccare e mettere in sicurezza
+### Blocco 1 — 21 → 23 dicembre · il sito esiste per il mondo
 
-- [x] **1.** ~~`npm audit fix` → Next.js aggiornato~~ **fatto il 13/12** (16.4.2 → 16.5.1, 0 vulnerabilità)
-- [ ] **2.** Crea il progetto Supabase + `.env.local` + esegui gli 11 test
-- [ ] **3.** **Commit + PR di `backend-auth` su `main`** ← *la cosa più urgente in assoluto*
-- [ ] **4.** Deploy su Vercel (per smettere di lavorare al buio)
-- [x] **5.** **Fase B2 — profiles**: trigger alla registrazione + RLS → **codice scritto il 13/12**
-      → `supabase/migrations/20261213120000_profiles.sql` (tabella, trigger, `is_admin()`, RLS, permessi per colonna)
-      → `lib/dal.ts`: `profiloCorrente()`, `verificaProfilo()`, `verificaAdmin()`
-      → pagina `/profilo` con Server Action per cambiare nome e cognome
-      - [ ] **resta da fare da te:** applicare il file SQL nel SQL Editor di Supabase (passo 6 di `docs/SUPABASE-SETUP.md`)
-      - [ ] **resta da fare da te:** i 5 test con due account A e B (in fondo al file SQL)
+- [ ] **PR `backend-auth` → `main`**, revisionata dalla co-founder ← *sblocca tutto il resto*
+- [ ] **Landing pubblica**: `/` smette di rimandare al login e diventa una vera porta d'ingresso
+- [ ] **Pubblicazione su Vercel** → `docs/PUBBLICARE-ONLINE.md`, sette passi
+- [ ] Le tre impostazioni nel pannello Supabase (sezione 0) + template email in italiano
+- [ ] **B3, prima metà**: quiz e flag verificati **sul server**, flag **fuori** dal frontmatter MDX
+      → test: `curl` sulla pagina della lezione **non** trova `sec4her{`
 
-### Settimana 2 — 21→27 dicembre · il cuore
+### Blocco 2 — 24 → 27 dicembre · il cuore: l'app parla col database
 
-- [ ] **6.** **Fase B3 — lezioni**: `lesson_progress`, quiz e flag verificati **sul server**, flag **fuori** dal frontmatter, XP persistenti
-      → *è la fase che trasforma il sito da demo a scuola vera*
-      → test: `curl … | grep sec4her{` non trova niente; XP restano dopo F5 e su un altro browser
-- [ ] **7.** **Fase B9-lite**: security headers (Content-Security-Policy) + rate limit su login e flag
+- [ ] **B3, seconda metà**: `lesson_progress`, XP e sblocchi letti e scritti dal database
+      → test: gli XP restano dopo F5 **e** su un altro browser; rifare un quiz non regala XP
+- [ ] **Caricare moduli e lezioni veri** al posto di `data/lezioni-mock.ts`
+- [ ] **B4 eventi**: iscrizioni, posti, link della call solo a chi è iscritta
+- [ ] **B5 CTF**: gruppi e limiti presi dal database invece che da `CtfProvider`
 
-### Settimana 3 — 28→31 dicembre · chiudere
+### Blocco 3 — 28 → 31 dicembre · legge, difesa, collaudo
 
-- [ ] **8.** **B4 eventi _oppure_ B5 CTF** — una sola delle due, **non entrambe**
-      → *suggerita: **B5 CTF**, più legata alla community*
-- [ ] **9.** **Pentest interno** con `docs/TEST-CHECKLIST.md` (RLS, IDOR, XSS, CSRF)
+- [ ] **Cancellazione account** (GDPR art. 17) — funzione `security definer` che cancella solo `auth.uid()`
+- [ ] **Pagina privacy + consenso alla registrazione** (GDPR art. 13)
+- [ ] **B9-lite**: Content-Security-Policy e altri header, limiti di frequenza su login e flag
+- [ ] **SMTP vero** (Resend, 3.000 email/mese gratis) al posto delle email di prova di Supabase
+- [ ] **Pentest interno** con `docs/TEST-CHECKLIST.md`: RLS, IDOR, XSS, CSRF
 
-### 🗓️ Rimandato a gennaio
+**🎯 Il 31 dicembre, obiettivo centrato: le cose difficili sono finite.**
 
-- B6 admin · B7 Stripe · B8 Discord
+### Blocco 4 — 1 → 6 gennaio · pannello e rifinitura
 
-Nel frattempo gli eventi si gestiscono **a mano via Discord/Cal.com**, esattamente come previsto dall'architettura.
+- [ ] **B6 pannello admin**: caricare lezioni, eventi e CTF **senza scrivere SQL** ← è ciò che rende
+      il sito mantenibile da chi non programma
+- [ ] Rifinitura frontend, con prova vera **da telefono in 4G**
+- [ ] I **7 segnaposto `SOSTITUISCI`** in `config/links.ts`
+
+### Blocco 5 — 7 → 11 gennaio · contenuti e lancio
+
+- [ ] Lezioni OWASP nuove: **A06 Insecure Design**, **A02 completata**, **CSRF**
+- [ ] Note **Linux** e **CTF** dai PDF (le aree esistono in `config/note.ts` e sono vuote)
+- [ ] Collaudo finale e **annuncio su Discord**
+
+### 🗓️ Dopo l'11 gennaio, di proposito
+
+- **B7 Stripe** · **B8 bot Discord** · progetto Supabase di produzione separato · lezioni OWASP rimanenti
+
+Nel frattempo eventi e ruoli si gestiscono **a mano via Discord/Cal.com**, esattamente come previsto
+dall'architettura.
 
 ---
 
@@ -194,6 +225,9 @@ Le aree `/note` **Linux**, **CTF** e **OSINT** esistono in `config/note.ts` ma *
 ---
 
 ## Riferimenti
+
+- **Come si va online** → `docs/PUBBLICARE-ONLINE.md`
+- **Mappa visiva dello stato** → `tracker/index.html` (doppio clic)
 
 - [OWASP Top 10:2025 — Introduction](https://owasp.org/Top10/2025/0x00_2025-Introduction/)
 - [Two New Web Application Risk Categories Added to OWASP Top 10](https://www.securityweek.com/two-new-web-application-risk-categories-added-to-owasp-top-10/)

@@ -17,7 +17,7 @@
 window.PROGETTO = {
   nome: 'Sec4Her',
   slogan: 'HACK THE FUTURE',
-  aggiornato: '2026-12-19',
+  aggiornato: '2026-12-21',
   scadenza: '2026-12-31',
 
   // Il motore: cosa è, in una frase.
@@ -67,7 +67,7 @@ window.PROGETTO = {
     {
       nome: 'Sito online (Vercel)',
       stato: 'manca',
-      nota: 'Mai pubblicato. Finché resta solo in locale, nessuna può provarlo e i link delle email non funzionano da telefono.',
+      nota: 'Mai pubblicato. Finché resta solo in locale, nessuna può provarlo e i link delle email non funzionano da telefono. Procedura passo-passo scritta il 21/12: docs/PUBBLICARE-ONLINE.md.',
     },
     {
       nome: 'Chiavi Stripe',
@@ -99,6 +99,23 @@ window.PROGETTO = {
         { nome: 'Contenuti MDX', stato: 'fatto', nota: 'Le lezioni sono file MDX letti dal server, con componenti dedicati.' },
         { nome: 'Pubblicazione su Vercel', stato: 'manca', nota: 'Mai fatta. È il modo per smettere di lavorare al buio.' },
         { nome: 'Lavoro unito su main', stato: 'manca', fase: 'urgente', nota: 'main ha 1 solo commit. Tutto il lavoro (42 commit) vive su backend-auth. Spinto su GitHub il 13/12, quindi almeno non è più solo sul portatile, ma non è mai stato revisionato né unito.' },
+      ],
+    },
+
+    {
+      id: 'pubblicazione',
+      nome: 'Pubblicazione',
+      icona: '◉',
+      orbita: 1,
+      descrizione: 'Come il sito smette di essere localhost e diventa un indirizzo che si può dare a qualcuno. Guida passo-passo in docs/PUBBLICARE-ONLINE.md.',
+      nodi: [
+        { nome: 'Guida alla pubblicazione', stato: 'fatto', nota: 'Scritta il 21/12: docs/PUBBLICARE-ONLINE.md. Sette passi, dalla creazione dell’account al dominio, con i tre errori che rompono la registrazione.' },
+        { nome: 'Account Vercel', stato: 'manca', nota: 'Si entra con GitHub, piano Hobby gratuito, nessuna carta. Vietato l’uso commerciale: quando arriva Stripe si passa a Pro (20 $/mese).' },
+        { nome: 'Repo collegato a Vercel', stato: 'manca', nota: 'Da quel momento ogni git push ripubblica il sito da solo, e ogni pull request ottiene un indirizzo di anteprima che la co-founder può aprire senza installare niente.' },
+        { nome: 'Variabili d’ambiente su Vercel', stato: 'manca', nota: 'Le tre NEXT_PUBLIC_. SITE_URL deve essere l’indirizzo vero: se resta localhost, chi si registra riceve un link rotto e noi non ce ne accorgiamo. Mai la chiave service_role: scavalca RLS e in una NEXT_PUBLIC_ finirebbe nel browser di chiunque.' },
+        { nome: 'Site URL e Redirect URL di produzione', stato: 'manca', nota: 'Supabase rifiuta di rimandare l’utente a un indirizzo che non conosce: è una difesa contro gli open redirect. Senza questo passo la registrazione si rompe in produzione.' },
+        { nome: 'Landing pubblica', stato: 'manca', fase: 'blocca il lancio', nota: 'Oggi / rimanda a /home, che è riservata: chi arriva senza account vede solo “Accedi”. È il deliverable della Fase 1 e manca. Pubblicare senza questa significa dare al mondo una schermata di login.' },
+        { nome: 'Dominio sec4her', stato: 'manca', nota: '10-15 €/anno da un registrar. HTTPS lo fa Vercel da solo e lo rinnova da solo. Cambiando dominio vanno rifatte le variabili e i Redirect URL.' },
       ],
     },
 
@@ -267,40 +284,71 @@ window.PROGETTO = {
   piano: [
     {
       periodo: '13 → 20 dicembre',
-      titolo: 'Sbloccare e mettere in sicurezza',
+      titolo: 'Fatto: fondamenta e messa in sicurezza',
       voci: [
         { nome: 'Aggiornare le librerie', stato: 'fatto' },
         { nome: 'Creare il progetto Supabase + .env.local', stato: 'fatto' },
-        { nome: 'Salvare il lavoro su GitHub', stato: 'fatto' },
-        { nome: 'Applicare la migrazione profiles', stato: 'fatto' },
-        { nome: 'Impostazioni Auth + template email', stato: 'corso' },
-        { nome: 'Pubblicare su Vercel', stato: 'manca' },
-        { nome: 'Cancellazione account + privacy', stato: 'manca' },
+        { nome: 'Tredici tabelle con RLS attiva e forzata', stato: 'fatto' },
+        { nome: 'Chiuso il bypass dell’open redirect', stato: 'fatto' },
       ],
     },
     {
-      periodo: '21 → 27 dicembre',
-      titolo: 'Il cuore',
+      periodo: '21 → 23 dicembre',
+      titolo: 'Il sito esiste per il mondo',
       voci: [
-        { nome: 'Fase B3: lezioni, quiz e XP sul server', stato: 'corso' },
-        { nome: 'Header di sicurezza e limiti di frequenza', stato: 'manca' },
-        { nome: '2-3 lezioni OWASP nuove', stato: 'manca' },
+        { nome: 'Pull request backend-auth → main, revisionata', stato: 'manca' },
+        { nome: 'Landing pubblica (oggi / porta al login)', stato: 'manca' },
+        { nome: 'Pubblicare su Vercel', stato: 'manca' },
+        { nome: 'Impostazioni Supabase + template email in italiano', stato: 'corso' },
+        { nome: 'B3: quiz e flag verificati dal server', stato: 'corso' },
+      ],
+    },
+    {
+      periodo: '24 → 27 dicembre',
+      titolo: 'Il cuore: l’app parla col database',
+      voci: [
+        { nome: 'B3: progressi, XP e sblocchi dal database', stato: 'corso' },
+        { nome: 'Caricare moduli e lezioni veri (via i dati finti)', stato: 'manca' },
+        { nome: 'B4: eventi e iscrizioni collegati', stato: 'corso' },
+        { nome: 'B5: CTF e gruppi collegati', stato: 'corso' },
       ],
     },
     {
       periodo: '28 → 31 dicembre',
-      titolo: 'Chiudere',
+      titolo: 'Legge, difesa, collaudo',
       voci: [
-        { nome: 'Fase B5 CTF (oppure B4 eventi, non entrambe)', stato: 'corso' },
-        { nome: 'Pentest interno con la checklist', stato: 'manca' },
+        { nome: 'Cancellazione account (GDPR art. 17)', stato: 'manca' },
+        { nome: 'Pagina privacy e consenso (GDPR art. 13)', stato: 'manca' },
+        { nome: 'Header di sicurezza e limiti di frequenza', stato: 'manca' },
+        { nome: 'Servizio email vero (Resend)', stato: 'manca' },
+        { nome: 'Pentest interno con docs/TEST-CHECKLIST.md', stato: 'manca' },
       ],
     },
     {
-      periodo: 'Gennaio',
+      periodo: '1 → 6 gennaio',
+      titolo: 'Pannello e rifinitura',
+      voci: [
+        { nome: 'B6: pannello admin, per caricare senza SQL', stato: 'manca' },
+        { nome: 'Rifinitura frontend, responsive da telefono', stato: 'manca' },
+        { nome: 'I 7 link veri in config/links.ts', stato: 'manca' },
+      ],
+    },
+    {
+      periodo: '7 → 11 gennaio',
+      titolo: 'Contenuti e lancio',
+      voci: [
+        { nome: 'Lezioni OWASP: A06, A02, CSRF', stato: 'manca' },
+        { nome: 'Note Linux e CTF dai PDF', stato: 'manca' },
+        { nome: 'Collaudo finale e annuncio su Discord', stato: 'manca' },
+      ],
+    },
+    {
+      periodo: 'Dopo l’11 gennaio',
       titolo: 'Rimandato di proposito',
       voci: [
-        { nome: 'B6 admin · B7 Stripe · B8 Discord', stato: 'manca' },
-        { nome: 'Lezioni OWASP rimanenti', stato: 'manca' },
+        { nome: 'B7 Stripe · B8 bot Discord', stato: 'manca' },
+        { nome: 'Lezioni OWASP rimanenti (A03, A08, A09, A10)', stato: 'manca' },
+        { nome: 'Progetto Supabase di produzione separato', stato: 'manca' },
       ],
     },
   ],
@@ -309,12 +357,13 @@ window.PROGETTO = {
      PROSSIMO PASSO — cosa fare adesso, se apri questa pagina e non ricordi.
      -------------------------------------------------------------------------- */
   prossimo: {
-    titolo: 'Provare le tabelle appena create, poi collegare l\u2019app',
+    titolo: 'Oggi 21 dicembre: dare al sito un indirizzo vero, e togliere le flag dal browser',
     passi: [
-      'Test RLS con due account A e B: A non deve leggere i dati di B, nessuna deve riuscire a farsi admin.',
-      'Provare i limiti: 6\u00ba gruppo CTF rifiutato, 6\u00ba membro rifiutato, ultimo posto evento a due browser insieme.',
-      'Restano aperte dal pannello Supabase: password minima 8, Redirect URL /auth/conferma, template email in italiano.',
-      'Poi: collegare l\u2019app alle tabelle (oggi legge ancora i dati finti) e caricare moduli e lezioni veri.',
+      'Leggi docs/PUBBLICARE-ONLINE.md: è la risposta a “come smetto di dare localhost”, in sette passi.',
+      'Prima della pubblicazione serve la pull request backend-auth → main: oggi main ha 1 commit, il sito pubblico sarebbe la versione vuota.',
+      'Tre cose nel pannello Supabase, solo tue: password minima 8, Redirect URL /auth/conferma, template email in italiano.',
+      'Il buco ancora aperto: risposte dei quiz e flag viaggiano nel browser. Il database è pronto dal 13/12, manca il collegamento dell’app.',
+      'Attenzione: pubblicare senza landing significa dare al mondo una schermata di login. La landing è il deliverable della Fase 1 e manca.',
       'Sempre in sospeso, e sono obblighi di legge: cancellazione account e pagina privacy.',
     ],
   },
