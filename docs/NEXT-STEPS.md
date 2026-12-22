@@ -20,8 +20,13 @@ spinti su GitHub, 13 tabelle con RLS attiva, open redirect chiuso. Restano quest
       prima di toccare il codice: una sola richiesta a `/lezioni` consegnava **35 risposte giuste e la
       flag**, non solo quelle della lezione aperta. Ora il browser manda le risposte e riceve solo
       l'esito (`app/(riservata)/lezioni/azioni.ts`). Riprovato con `curl` dopo: **0 e 0**.
-- [ ] **Non esiste una landing pubblica.** `/` rimanda a `/home`, che è riservata: chi arriva senza
-      account vede solo "Accedi". È il deliverable della **Fase 1** e manca.
+- [x] ~~**Non esiste una landing pubblica.**~~ **Fatta il 22/12.** `/` è ora una vetrina vera e aperta:
+      percorso dei 7 moduli, cosa si trova dentro, il metodo. Nessun suo link porta a una pagina
+      riservata, così una visitatrice non sbatte contro la schermata di accesso.
+- [ ] 🔴 **Il progetto Supabase si è messo in pausa da solo** (scoperto il 22/12). Sul piano gratuito
+      succede dopo ~7 giorni senza traffico: il nome `…supabase.co` **sparisce dal DNS**. Si riattiva
+      dal pannello in un clic — **solo tu puoi farlo**. Finché resta in pausa non si applicano
+      migrazioni e non si lavora sulle tabelle.
 - [ ] **Cancellazione account e pagina privacy**: obblighi di legge (GDPR art. 17 e art. 13) dal momento
       in cui si registra una persona vera. Mancano entrambe.
 
@@ -97,7 +102,10 @@ Zero tabelle create, zero RLS, zero SQL.
 ### Blocco 1 — 21 → 23 dicembre · il sito esiste per il mondo
 
 - [ ] **PR `backend-auth` → `main`**, revisionata dalla co-founder ← *sblocca tutto il resto*
-- [ ] **Landing pubblica**: `/` smette di rimandare al login e diventa una vera porta d'ingresso
+- [x] **Landing pubblica** ✅ *22/12* — `/` è una porta d'ingresso, non più un rimando al login
+      → due cose sistemate strada facendo: il titolo `<h1>` ora esiste nell'HTML (prima lo disegnava
+        JavaScript, quindi Google e le anteprime dei link vedevano un titolo vuoto) e l'invito
+        principale non si fa più aspettare 1,4 secondi
 - [ ] **Pubblicazione su Vercel** → `docs/PUBBLICARE-ONLINE.md`, sette passi
 - [ ] Le tre impostazioni nel pannello Supabase (sezione 0) + template email in italiano
 - [x] **B3, prima metà**: quiz e flag verificati **sul server** ✅ *22/12*

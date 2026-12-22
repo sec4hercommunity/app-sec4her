@@ -9,11 +9,17 @@ import { aggiornaSessione, redirectConCookie } from '@/lib/supabase/proxy'
 //    chi è loggata e apre Accedi/Registrati va alla Home.
 // ⚠️ Non è l'unica difesa: ogni pagina riservata ricontrolla la sessione sul server (lib/dal.ts).
 
-// Pagine aperte a tutte (senza login).
-const PUBBLICHE = ['/accedi', '/registrati', '/password-dimenticata', '/auth']
+// Pagine aperte a tutte (senza login). '/' è la landing: è la porta d'ingresso del sito,
+// e deve potersi mandare a chiunque. Attenzione: qui '/' vale solo per la radice esatta,
+// non per tutto il sito — vedi inizia().
+const PUBBLICHE = ['/', '/accedi', '/registrati', '/password-dimenticata', '/auth']
 // Pagine solo per chi NON è loggata (le altre vengono mandate alla Home).
-const SOLO_OSPITI = ['/accedi', '/registrati', '/password-dimenticata']
+// La landing è fra queste: chi è già entrata ha una sua home, non deve rileggere la vetrina.
+const SOLO_OSPITI = ['/', '/accedi', '/registrati', '/password-dimenticata']
 
+// Confronto per percorso intero, non per prefisso di testo: '/accedi' copre anche
+// '/accedi/qualcosa' ma non '/accediamo'. Con '/' in elenco si ottiene la sola radice,
+// perché nessun percorso vero comincia con '//'.
 function inizia(percorso: string, elenco: string[]) {
   return elenco.some((p) => percorso === p || percorso.startsWith(`${p}/`))
 }

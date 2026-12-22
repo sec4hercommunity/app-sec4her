@@ -206,7 +206,7 @@ window.INFRA = {
           cose: 'Le schermate del sito, organizzate con l’App Router di Next.js: una cartella per indirizzo.',
           ruolo: 'app/(riservata)/ sono le pagine che richiedono il login (home, lezioni, CTF, eventi, meeting, note, about, profilo). Fuori stanno accedi, registrati, password dimenticata. Il gruppo tra parentesi non compare nell’indirizzo: serve solo a dare a tutte lo stesso layout, che è il posto dove si controlla la sessione una volta sola.',
           dove: 'app/ — 41 pagine in tutto.',
-          attenzione: 'Manca la landing pubblica: / rimanda a /home, che è riservata. Chi arriva senza account vede solo “Accedi”. È il deliverable della Fase 1.',
+          attenzione: 'Dal 22/12 “/” è la landing pubblica, l’unica pagina che si può mandare a chiunque: nessun suo link porta a una pagina riservata. Tutto il resto resta dietro l’accesso, e la verifica vera la fa lib/dal.ts, non il menu.',
           costo: '—',
         },
         {
@@ -323,7 +323,7 @@ window.INFRA = {
           cose: 'Un database PostgreSQL 17, cioè il database relazionale più solido che esista, con sopra un pannello comodo.',
           ruolo: 'Tredici tabelle: profiles · modules, lessons, quiz_questions, lesson_secrets, lesson_progress, lesson_attempts · events, event_private, event_registrations · ctfs, ctf_groups, ctf_group_members.',
           dove: 'supabase/migrations/. Pannello Supabase → Table Editor.',
-          attenzione: 'Create e protette, ma VUOTE, e nessuna pagina le interroga ancora. Un trigger crea da solo la riga in profiles quando nasce un account, così non esiste un’utente senza profilo. lesson_secrets è la cassaforte: nessun ruolo del browser può leggerla, e la flag è conservata come hash bcrypt, quindi non si risale alla flag nemmeno aprendo il database.',
+          attenzione: 'Create e protette, ma VUOTE, e nessuna pagina le interroga ancora. Il 22/12 il progetto si è messo IN PAUSA da solo: sul piano gratuito succede dopo ~7 giorni senza traffico, e il nome del progetto sparisce dal DNS. Si riattiva in un clic dal pannello. Un trigger crea da solo la riga in profiles quando nasce un account, così non esiste un’utente senza profilo. lesson_secrets è la cassaforte: nessun ruolo del browser può leggerla, e la flag è conservata come hash bcrypt, quindi non si risale alla flag nemmeno aprendo il database.',
           costo: 'Gratis fino a 500 MB. Noi siamo a pochi MB.',
         },
         {

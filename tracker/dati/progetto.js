@@ -36,8 +36,8 @@ window.PROGETTO = {
   carburante: [
     {
       nome: 'Progetto Supabase',
-      stato: 'fatto',
-      nota: 'Progetto "sec4her" attivo, regione eu-west-1 (Irlanda, UE → GDPR ok). Postgres 17.',
+      stato: 'corso',
+      nota: 'Progetto "sec4her", regione eu-west-1 (Irlanda, UE → GDPR ok), Postgres 17. IN PAUSA dal 22/12: sul piano gratuito i progetti si fermano dopo ~7 giorni senza traffico, e il nome amentxvlfwsxybmxccbz.supabase.co smette proprio di esistere nel DNS. Si riattiva dal pannello in un clic. Da ricordare per il lancio: un sito pubblicato che resta fermo una settimana si sveglia col database spento.',
     },
     {
       nome: 'Variabili d’ambiente (.env.local)',
@@ -114,7 +114,7 @@ window.PROGETTO = {
         { nome: 'Repo collegato a Vercel', stato: 'manca', nota: 'Da quel momento ogni git push ripubblica il sito da solo, e ogni pull request ottiene un indirizzo di anteprima che la co-founder può aprire senza installare niente.' },
         { nome: 'Variabili d’ambiente su Vercel', stato: 'manca', nota: 'Le tre NEXT_PUBLIC_. SITE_URL deve essere l’indirizzo vero: se resta localhost, chi si registra riceve un link rotto e noi non ce ne accorgiamo. Mai la chiave service_role: scavalca RLS e in una NEXT_PUBLIC_ finirebbe nel browser di chiunque.' },
         { nome: 'Site URL e Redirect URL di produzione', stato: 'manca', nota: 'Supabase rifiuta di rimandare l’utente a un indirizzo che non conosce: è una difesa contro gli open redirect. Senza questo passo la registrazione si rompe in produzione.' },
-        { nome: 'Landing pubblica', stato: 'manca', fase: 'blocca il lancio', nota: 'Oggi / rimanda a /home, che è riservata: chi arriva senza account vede solo “Accedi”. È il deliverable della Fase 1 e manca. Pubblicare senza questa significa dare al mondo una schermata di login.' },
+        { nome: 'Landing pubblica', stato: 'fatto', fase: 'Fase 1', nota: 'FATTA il 22/12. La radice non rimanda più al login: è una vetrina vera, con il percorso dei 7 moduli, cosa si trova dentro e il metodo. Nessun link porta a una pagina riservata, così una visitatrice non sbatte contro la schermata di accesso. Il titolo è scritto nell’HTML e non disegnato da JavaScript: è quello che legge Google e quello che finisce nell’anteprima quando si incolla il link in chat.' },
         { nome: 'Dominio sec4her', stato: 'manca', nota: '10-15 €/anno da un registrar. HTTPS lo fa Vercel da solo e lo rinnova da solo. Cambiando dominio vanno rifatte le variabili e i Redirect URL.' },
       ],
     },
@@ -246,7 +246,7 @@ window.PROGETTO = {
         { nome: 'Eventi', stato: 'corso', nota: 'Solo grafica, dati finti. Le iscrizioni non si salvano.' },
         { nome: 'Meeting', stato: 'corso', nota: 'Solo grafica. Le prenotazioni vere andranno su Cal.com.' },
         { nome: 'Il mio profilo', stato: 'fatto', nota: 'Collegata al database vero.' },
-        { nome: 'Landing pubblica', stato: 'manca', fase: 'da decidere', nota: 'Oggi la radice fa redirect a /home, che è riservata: chi arriva sul sito senza account vede SOLO il form di login. Ma la Fase 1 prevede "landing + brand + note pubbliche". Una community che vuole attrarre iscritte di solito mostra la vetrina prima di chiedere le credenziali.' },
+        { nome: 'Landing pubblica', stato: 'fatto', fase: 'Fase 1', nota: 'Decisa e fatta il 22/12: la vetrina si vede prima di chiedere le credenziali. Chi è già entrata non la rivede, proxy.ts la manda alla sua home.' },
         { nome: 'Pagina admin', stato: 'manca', fase: 'B6', nota: 'Rimandata a gennaio.' },
       ],
     },
@@ -297,7 +297,7 @@ window.PROGETTO = {
       titolo: 'Il sito esiste per il mondo',
       voci: [
         { nome: 'Pull request backend-auth → main, revisionata', stato: 'manca' },
-        { nome: 'Landing pubblica (oggi / porta al login)', stato: 'manca' },
+        { nome: 'Landing pubblica', stato: 'fatto' },
         { nome: 'Pubblicare su Vercel', stato: 'manca' },
         { nome: 'Impostazioni Supabase + template email in italiano', stato: 'corso' },
         { nome: 'B3: quiz e flag verificati dal server', stato: 'fatto' },
