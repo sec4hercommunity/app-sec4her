@@ -17,7 +17,7 @@
 window.PROGETTO = {
   nome: 'Sec4Her',
   slogan: 'HACK THE FUTURE',
-  aggiornato: '2026-12-21',
+  aggiornato: '2026-12-22',
   scadenza: '2026-12-31',
 
   // Il motore: cosa è, in una frase.
@@ -152,7 +152,7 @@ window.PROGETTO = {
         { nome: 'is_admin()', stato: 'fatto', fase: 'B2', nota: 'Pronta ma ancora non usata da nessuna pagina: serve dalla Fase B6. Oggi si diventa admin solo con una riga SQL.' },
         { nome: 'Migrazioni versionate (CLI)', stato: 'fatto', nota: 'Supabase CLI collegata: le migrazioni stanno nel repo e si applicano con un comando, invece del copiaincolla nel pannello.' },
         { nome: 'Test RLS con due account', stato: 'manca', nota: 'Le due prove che contano — A non legge il profilo di B, A non riesce a farsi admin — vanno fatte con due account veri. Finora verificato solo da anonima.' },
-        { nome: 'lessons + progressi + XP', stato: 'corso', fase: 'B3', nota: 'TABELLE FATTE il 13/12: modules, lessons, quiz_questions, lesson_secrets, lesson_progress, lesson_attempts, vista user_xp. Pi\u00f9 le funzioni verifica_quiz, verifica_flag e completa_lezione, con freno a 10 tentativi al minuto. Resta da collegare l\u2019app alle tabelle e da caricare i contenuti.' },
+        { nome: 'lessons + progressi + XP', stato: 'corso', fase: 'B3', nota: 'TABELLE FATTE il 13/12, VERIFICA DELLE PROVE COLLEGATA il 22/12. Restano due cose: caricare moduli e lezioni nelle tabelle (oggi vuote, quindi la verifica passa ancora dal frontmatter) e leggere progressi e XP dal database invece che dalla memoria del browser, dove si azzerano a ogni ricaricamento.' },
         { nome: 'events + iscrizioni', stato: 'corso', fase: 'B4', nota: 'TABELLE FATTE il 13/12: events, event_private, event_registrations, con iscriviti_evento (blocco della riga sull\u2019ultimo posto), annulla_iscrizione, link_call e conteggi_iscrizioni. Resta da collegare l\u2019app e inserire gli eventi veri.' },
         { nome: 'ctfs + gruppi', stato: 'corso', fase: 'B5', nota: 'TABELLE FATTE il 13/12: ctfs, ctf_groups, ctf_group_members con aggiungi_ctf, crea_gruppo, unisciti_gruppo, esci_gruppo. I limiti 5 gruppi / 5 membri / 1 gruppo per CTF ora sono regole del database, non del browser. Resta da collegare l\u2019app.' },
         { nome: 'Collegare l\u2019app alle tabelle', stato: 'manca', fase: 'B3-B5', nota: 'Le tabelle ci sono e sono protette, ma l\u2019app legge ancora da data/*-mock.ts. \u00c8 questo il passo che fa sparire i dati finti.' },
@@ -173,9 +173,9 @@ window.PROGETTO = {
         { nome: 'Niente open redirect', stato: 'fatto', nota: 'percorsoInterno() in lib/validazione.ts. Il 19/12 la revisione di sicurezza ha trovato un bypass: \u201c/<TAB>//sito.com\u201d passava i controlli, ma i browser cancellano le tabulazioni dagli indirizzi e diventava \u201c//sito.com\u201d, cioè un altro sito. Arrivava come ?da=/%09//sito.com. Corretto togliendo i caratteri di controllo PRIMA dei controlli; 13 varianti d\u2019attacco riprovate, tutte bloccate.' },
         { nome: 'Pagine riservate mai statiche', stato: 'fatto', nota: 'Sono tutte dinamiche: senza login non esiste HTML scaricabile con il contenuto.' },
         { nome: 'Validazione rifatta sul server', stato: 'fatto', nota: 'Le regole del browser si aggirano: le Server Action le rieseguono tutte.' },
-        { nome: 'Quiz e flag verificati sul server', stato: 'corso', fase: 'B3', nota: 'DATABASE PRONTO il 13/12: le soluzioni stanno in lesson_secrets, che nessun ruolo del browser pu\u00f2 leggere (verificato dal vivo), e la flag \u00e8 salvata come hash bcrypt, quindi nemmeno dal database si risale alla flag. Manca il passo finale: togliere le soluzioni dal frontmatter MDX e far chiamare all\u2019app le funzioni di verifica.' },
+        { nome: 'Quiz e flag verificati sul server', stato: 'fatto', fase: 'B3', nota: 'CHIUSO il 22/12. Prima una sola richiesta a /lezioni consegnava 35 risposte giuste e la flag: misurato con curl, non dedotto. Ora il browser manda le risposte e riceve solo l\u2019esito. Due strade, entrambe sul server: le funzioni verifica_quiz/verifica_flag quando la lezione \u00e8 nel database, il frontmatter MDX letto sul server finch\u00e9 le tabelle sono vuote. Riprovato con curl dopo: 0 risposte e 0 flag. L\u2019esito dice QUALI domande sono sbagliate ma non quale fosse la risposta giusta, altrimenti bastava un tentativo a caso per avere tutto.' },
         { nome: 'Header di sicurezza (CSP)', stato: 'manca', fase: 'B9', nota: 'Nessun Content-Security-Policy configurato.' },
-        { nome: 'Limiti di frequenza nostri', stato: 'manca', fase: 'B9', nota: 'Oggi ci si appoggia a quelli di Supabase (il 429 è gestito). Serviranno per i tentativi sulle flag.' },
+        { nome: 'Limiti di frequenza nostri', stato: 'corso', fase: 'B9', nota: 'Il freno a 10 tentativi al minuto vive dentro verifica_quiz e verifica_flag, quindi vale appena le lezioni sono nel database. Finch\u00e9 la verifica passa dal frontmatter non c\u2019\u00e8 nessun freno: \u00e8 un motivo in pi\u00f9 per caricare le tabelle presto. Per il login ci si appoggia a Supabase (il 429 \u00e8 gestito).' },
         { nome: 'Pentest interno', stato: 'manca', fase: 'B9', nota: 'Checklist già scritta in docs/TEST-CHECKLIST.md. Da fare prima del lancio.' },
       ],
     },
@@ -300,7 +300,7 @@ window.PROGETTO = {
         { nome: 'Landing pubblica (oggi / porta al login)', stato: 'manca' },
         { nome: 'Pubblicare su Vercel', stato: 'manca' },
         { nome: 'Impostazioni Supabase + template email in italiano', stato: 'corso' },
-        { nome: 'B3: quiz e flag verificati dal server', stato: 'corso' },
+        { nome: 'B3: quiz e flag verificati dal server', stato: 'fatto' },
       ],
     },
     {
@@ -357,13 +357,13 @@ window.PROGETTO = {
      PROSSIMO PASSO — cosa fare adesso, se apri questa pagina e non ricordi.
      -------------------------------------------------------------------------- */
   prossimo: {
-    titolo: 'Oggi 21 dicembre: dare al sito un indirizzo vero, e togliere le flag dal browser',
+    titolo: 'Caricare moduli e lezioni nelle tabelle, poi andare online',
     passi: [
-      'Leggi docs/PUBBLICARE-ONLINE.md: è la risposta a “come smetto di dare localhost”, in sette passi.',
+      'Le tabelle delle lezioni sono vuote: finché restano così la verifica delle prove passa dal frontmatter (sul server, ma senza freno sui tentativi) e gli XP si azzerano a ogni ricaricamento.',
+      'Da applicare al database: la migrazione del 22/12 che fa dire al quiz QUALI domande hai sbagliato (supabase/migrations/20261222120000_esiti_quiz.sql).',
       'Prima della pubblicazione serve la pull request backend-auth → main: oggi main ha 1 commit, il sito pubblico sarebbe la versione vuota.',
       'Tre cose nel pannello Supabase, solo tue: password minima 8, Redirect URL /auth/conferma, template email in italiano.',
-      'Il buco ancora aperto: risposte dei quiz e flag viaggiano nel browser. Il database è pronto dal 13/12, manca il collegamento dell’app.',
-      'Attenzione: pubblicare senza landing significa dare al mondo una schermata di login. La landing è il deliverable della Fase 1 e manca.',
+      'Pubblicare senza landing significa dare al mondo una schermata di login: la landing è il deliverable della Fase 1 e manca.',
       'Sempre in sospeso, e sono obblighi di legge: cancellazione account e pagina privacy.',
     ],
   },

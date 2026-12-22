@@ -2,12 +2,31 @@
 
 import type { Evento } from './eventi'
 
-export type DomandaQuiz = { domanda: string; opzioni: string[]; corretta: number; spiegazione?: string }
+// Una domanda come la vede il browser: il testo e le opzioni, e NIENT'ALTRO.
+// La risposta giusta non sta qui apposta: tutto ciò che arriva in questo tipo finisce
+// nella pagina, quindi è leggibile da chiunque apra gli strumenti di sviluppo.
+export type DomandaQuiz = { domanda: string; opzioni: string[] }
 
 // Prova finale di una lezione: superarla completa la lezione, dà gli XP e sblocca la successiva.
-// ⚠️ SOLO MOCK: risposte giuste e flag arrivano nel browser. In produzione vanno verificate lato server (Supabase).
-export type Prova =
-  { tipo: 'quiz'; soglia: number; domande: DomandaQuiz[] } | { tipo: 'flag'; flag: string; suggerimento?: string }
+// Questa è la parte PUBBLICA: serve solo a disegnare il modulo da compilare.
+// La correzione la fa il server (app/(riservata)/lezioni/azioni.ts).
+export type Prova = { tipo: 'quiz'; soglia: number; domande: DomandaQuiz[] } | { tipo: 'flag' }
+
+// La parte che NON esce mai dal server: risposte giuste, spiegazioni, flag, suggerimento.
+// Vive solo nel frontmatter dei file MDX, letto sul server, e nella tabella lesson_secrets.
+export type SegretiProva =
+  | { tipo: 'quiz'; soglia: number; corrette: number[]; spiegazioni: (string | null)[] }
+  | { tipo: 'flag'; flag: string; suggerimento: string | null }
+
+// L'esito di un quiz corretto: dice quante ne hai prese e QUALI hai sbagliato,
+// ma non quale fosse la risposta giusta. Si impara dalla spiegazione, non dalla soluzione.
+export type EsitoQuiz = {
+  superato: boolean
+  giuste: number
+  totale: number
+  punteggio: number
+  esiti: boolean[]
+}
 
 export type Lezione = {
   slug: string // nome del file MDX in content/lezioni/<modulo>/<slug>.mdx
@@ -111,6 +130,20 @@ export function risposteNecessarie(prova: { soglia: number; domande: unknown[] }
   return Math.ceil((prova.soglia / 100) * prova.domande.length)
 }
 
+// Corregge un quiz. Funzione pura: stesse regole della funzione SQL verifica_quiz,
+// così la correzione dà lo stesso risultato da qualunque strada arrivi.
+// Va chiamata SOLO sul server: riceve le risposte giuste.
+export function correggiQuiz(
+  segreti: { soglia: number; corrette: number[] },
+  risposte: readonly (number | null)[],
+): EsitoQuiz {
+  const totale = segreti.corrette.length
+  const esiti = segreti.corrette.map((giusta, i) => risposte[i] === giusta)
+  const giuste = esiti.filter(Boolean).length
+  const punteggio = totale === 0 ? 0 : Math.round((giuste / totale) * 100)
+  return { superato: totale > 0 && punteggio >= segreti.soglia, giuste, totale, punteggio, esiti }
+}
+
 // ---------- Lettura del frontmatter (le proprietà in cima al file MDX, come in Obsidian) ----------
 
 function testo(v: unknown): string | undefined {
@@ -136,27 +169,50 @@ export function minuti(v: unknown): number {
   return ore * 60 + min
 }
 
-function leggiProva(v: unknown): Prova | undefined {
-  if (!v || typeof v !== 'object') return undefined
+// Legge la prova dal frontmatter UNA VOLTA SOLA e la separa in due:
+//   pubblica → può arrivare nel browser (domande e opzioni)
+//   segreti  → resta sul server (risposte giuste, spiegazioni, flag)
+// Separarle qui, e non in due funzioni diverse, è voluto: le domande scartate perché
+// scritte male spariscono da entrambe insieme, quindi gli indici non possono mai
+// disallinearsi. Un disallineamento correggerebbe la domanda 3 con la risposta della 4.
+export function leggiProva(v: unknown): { pubblica: Prova; segreti: SegretiProva } | null {
+  if (!v || typeof v !== 'object') return null
   const p = v as Record<string, unknown>
+
   if (p.tipo === 'flag') {
     const flag = testo(p.flag)
-    return flag ? { tipo: 'flag', flag, suggerimento: testo(p.suggerimento) } : undefined
+    if (!flag) return null
+    return {
+      pubblica: { tipo: 'flag' },
+      segreti: { tipo: 'flag', flag, suggerimento: testo(p.suggerimento) ?? null },
+    }
   }
+
   if (p.tipo === 'quiz' && Array.isArray(p.domande)) {
-    const domande = p.domande.flatMap((d): DomandaQuiz[] => {
+    type Valida = { domanda: DomandaQuiz; corretta: number; spiegazione: string | null }
+    const valide = p.domande.flatMap((d): Valida[] => {
       if (!d || typeof d !== 'object') return []
       const q = d as Record<string, unknown>
       const opzioni = elenco(q.opzioni)
       const corretta = numero(q.corretta)
       const domanda = testo(q.domanda)
       if (!domanda || opzioni.length < 2 || corretta === undefined || !opzioni[corretta]) return []
-      return [{ domanda, opzioni, corretta, spiegazione: testo(q.spiegazione) }]
+      return [{ domanda: { domanda, opzioni }, corretta, spiegazione: testo(q.spiegazione) ?? null }]
     })
+    if (!valide.length) return null
     const soglia = Math.min(100, Math.max(0, numero(p.soglia) ?? 70))
-    return domande.length ? { tipo: 'quiz', soglia, domande } : undefined
+    return {
+      pubblica: { tipo: 'quiz', soglia, domande: valide.map((x) => x.domanda) },
+      segreti: {
+        tipo: 'quiz',
+        soglia,
+        corrette: valide.map((x) => x.corretta),
+        spiegazioni: valide.map((x) => x.spiegazione),
+      },
+    }
   }
-  return undefined
+
+  return null
 }
 
 // Trasforma il frontmatter di una lezione in una Lezione, senza fidarsi del formato:
@@ -173,7 +229,7 @@ export function lezioneDaFrontmatter(raw: unknown, slugFile: string): Lezione {
     avanzata: testo(p.livello)?.toLowerCase() === 'avanzato',
     sessioneLive: testo(p.sessioneLive),
     prossima: testo(p.prossima),
-    prova: leggiProva(p.prova),
+    prova: leggiProva(p.prova)?.pubblica,
     haContenuto: true,
   }
 }

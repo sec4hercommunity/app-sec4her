@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { createContext, useContext, useState, type FormEvent, type ReactNode } from 'react'
+import { inviaFlag, inviaQuiz, type RispostaQuiz } from '@/app/(riservata)/lezioni/azioni'
 import { LINK, PULSANTE_PRIMARIO, PULSANTE_SECONDARIO } from '@/components/ctf/stili'
 import { useLezioni } from '@/components/lezioni/LezioniProvider'
 import { IconaLucchetto } from '@/components/lezioni/Stato'
@@ -16,9 +17,13 @@ import {
   type Modulo,
 } from '@/lib/lezioni'
 
-// ⚠️ SOLO MOCK: quiz e flag sono verificati qui, nel browser, con le risposte scritte nel frontmatter.
-// In produzione la verifica (e l'assegnazione degli XP) va fatta LATO SERVER (Supabase): nel browser
-// chiunque può leggere le risposte e la flag, o segnarsi la lezione come superata.
+// Quiz e flag si verificano SUL SERVER (app/(riservata)/lezioni/azioni.ts). Qui dentro non esistono
+// né la risposta giusta né la flag: questo componente gira nel browser, e tutto ciò che riceve è
+// leggibile da chiunque. Da qui partono le risposte, torna indietro solo l'esito.
+//
+// Resta invece nel browser il fatto che una lezione risulti "completata" (LezioniProvider): è un
+// promemoria, non un vantaggio, e si azzera al ricaricamento. Diventerà lesson_progress sul
+// database nella seconda metà della fase B3.
 
 type Corrente = { modulo: Modulo; lezione: Lezione; id: string }
 
@@ -95,22 +100,27 @@ function Superata({ xp, testo }: { xp: number; testo: string }) {
 function Quiz({ domande, soglia, corrente }: { domande: DomandaQuiz[]; soglia: number; corrente: Corrente }) {
   const { completate, segnaCompletata } = useLezioni()
   const [risposte, setRisposte] = useState<(number | null)[]>(() => domande.map(() => null))
-  const [verificato, setVerificato] = useState(false)
+  const [esito, setEsito] = useState<RispostaQuiz | null>(null)
+  const [inviando, setInviando] = useState(false)
   const necessarie = risposteNecessarie({ soglia, domande })
-  const giuste = risposte.filter((r, i) => r === domande[i].corretta).length
   const superata = completate.has(corrente.id)
   const tutteRisposte = risposte.every((r) => r !== null)
+  // Finché il server non ha risposto non si sa niente: nessun ✓ e nessun ✗ accanto alle domande.
+  const corretto = esito?.ok ? esito.esito : null
 
-  function verifica(e: FormEvent) {
+  async function verifica(e: FormEvent) {
     e.preventDefault()
-    if (!tutteRisposte) return
-    setVerificato(true)
-    if (giuste >= necessarie) segnaCompletata(corrente.id, true)
+    if (!tutteRisposte || inviando) return
+    setInviando(true)
+    const risposta = await inviaQuiz(corrente.modulo.slug, corrente.lezione.slug, risposte)
+    setEsito(risposta)
+    setInviando(false)
+    if (risposta.ok && risposta.esito.superato) segnaCompletata(corrente.id, true)
   }
 
   function riprova() {
     setRisposte(domande.map(() => null))
-    setVerificato(false)
+    setEsito(null)
   }
 
   return (
@@ -120,60 +130,72 @@ function Quiz({ domande, soglia, corrente }: { domande: DomandaQuiz[]; soglia: n
         risposte giuste ({soglia}%).
       </p>
       <ol className="mt-6 space-y-6">
-        {domande.map((d, i) => (
-          <li key={d.domanda}>
-            <fieldset disabled={verificato}>
-              <legend className="font-bold text-text">
-                <span className="font-mono text-hack">{i + 1}.</span> {d.domanda}
-              </legend>
-              <div className="mt-3 space-y-2">
-                {d.opzioni.map((o, j) => {
-                  const scelta = risposte[i] === j
-                  const colore = !verificato
-                    ? scelta
-                      ? 'border-brand bg-brand/20'
-                      : 'border-white/10 hover:border-white/30'
-                    : j === d.corretta && scelta
-                      ? 'border-hack bg-hack/20'
+        {domande.map((d, i) => {
+          const giusta = corretto?.esiti[i]
+          return (
+            <li key={d.domanda}>
+              <fieldset disabled={Boolean(esito) || inviando}>
+                <legend className="font-bold text-text">
+                  <span className="font-mono text-hack">{i + 1}.</span> {d.domanda}
+                </legend>
+                <div className="mt-3 space-y-2">
+                  {d.opzioni.map((o, j) => {
+                    const scelta = risposte[i] === j
+                    const colore = !corretto
+                      ? scelta
+                        ? 'border-brand bg-brand/20'
+                        : 'border-white/10 hover:border-white/30'
                       : scelta
-                        ? 'border-crimson bg-crimson/20'
+                        ? giusta
+                          ? 'border-hack bg-hack/20'
+                          : 'border-crimson bg-crimson/20'
                         : 'border-white/10 opacity-60'
-                  return (
-                    <label
-                      key={o}
-                      className={`flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 text-sm transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${colore}`}
-                    >
-                      <input
-                        type="radio"
-                        name={`domanda-${i}`}
-                        checked={scelta}
-                        onChange={() => setRisposte((r) => r.map((x, k) => (k === i ? j : x)))}
-                        className="mt-0.5 accent-[#6d44e0]"
-                      />
-                      <span className="text-text/90">{o}</span>
-                    </label>
-                  )
-                })}
-              </div>
-              {verificato && (
-                <p className={`mt-2 text-sm ${risposte[i] === d.corretta ? 'text-hack' : 'text-[#e0587f]'}`}>
-                  {risposte[i] === d.corretta ? '✓ Giusto. ' : `✗ La risposta giusta era: “${d.opzioni[d.corretta]}”. `}
-                  {d.spiegazione && <span className="text-text/75">{d.spiegazione}</span>}
-                </p>
-              )}
-            </fieldset>
-          </li>
-        ))}
+                    return (
+                      <label
+                        key={o}
+                        className={`flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 text-sm transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${colore}`}
+                      >
+                        <input
+                          type="radio"
+                          name={`domanda-${i}`}
+                          checked={scelta}
+                          onChange={() => setRisposte((r) => r.map((x, k) => (k === i ? j : x)))}
+                          className="mt-0.5 accent-[#6d44e0]"
+                        />
+                        <span className="text-text/90">{o}</span>
+                      </label>
+                    )
+                  })}
+                </div>
+                {corretto && (
+                  <p className={`mt-2 text-sm ${giusta ? 'text-hack' : 'text-[#e0587f]'}`}>
+                    {giusta ? '✓ Giusto. ' : '✗ Non è questa. '}
+                    {esito?.ok && esito.spiegazioni[i] && <span className="text-text/75">{esito.spiegazioni[i]}</span>}
+                  </p>
+                )}
+              </fieldset>
+            </li>
+          )
+        })}
       </ol>
 
       <div className="mt-8 space-y-4" aria-live="polite">
-        {!verificato ? (
-          <button type="submit" disabled={!tutteRisposte} className={`${PULSANTE_PRIMARIO} w-full sm:w-auto`}>
-            Verifica le risposte
+        {!esito ? (
+          <button type="submit" disabled={!tutteRisposte || inviando} className={`${PULSANTE_PRIMARIO} w-full sm:w-auto`}>
+            {inviando ? 'Verifico…' : 'Verifica le risposte'}
           </button>
-        ) : giuste >= necessarie ? (
+        ) : !esito.ok ? (
           <>
-            <Superata xp={corrente.lezione.xp} testo={`Quiz superato: ${giuste}/${domande.length}`} />
+            <p role="alert" className="rounded-xl border border-crimson bg-crimson/15 px-5 py-4 font-mono text-text">
+              ✗ {esito.messaggio}
+            </p>
+            <button type="button" onClick={riprova} className={PULSANTE_PRIMARIO}>
+              Riprova
+            </button>
+          </>
+        ) : esito.esito.superato ? (
+          <>
+            <Superata xp={esito.xp} testo={`Quiz superato: ${esito.esito.giuste}/${esito.esito.totale}`} />
             <button type="button" onClick={riprova} className={PULSANTE_SECONDARIO}>
               Rifai il quiz
             </button>
@@ -181,42 +203,53 @@ function Quiz({ domande, soglia, corrente }: { domande: DomandaQuiz[]; soglia: n
         ) : (
           <>
             <p role="status" className="rounded-xl border border-crimson bg-crimson/15 px-5 py-4 font-mono text-text">
-              {giuste}/{domande.length}: ne servono almeno {necessarie}. Rileggi le spiegazioni e riprova, nessuna
-              fretta.
+              {esito.esito.giuste}/{esito.esito.totale}: ne servono almeno {necessarie}. Rileggi le spiegazioni e
+              riprova, nessuna fretta.
             </p>
             <button type="button" onClick={riprova} className={PULSANTE_PRIMARIO}>
               Riprova
             </button>
           </>
         )}
-        {superata && !verificato && <Superata xp={corrente.lezione.xp} testo="Quiz già superato" />}
+        {superata && !esito && <Superata xp={corrente.lezione.xp} testo="Quiz già superato" />}
       </div>
     </form>
   )
 }
 
 // ---------- Flag ----------
-function ProvaFlag({ flag, suggerimento, corrente }: { flag: string; suggerimento?: string; corrente: Corrente }) {
+function ProvaFlag({ corrente }: { corrente: Corrente }) {
   const { completate, segnaCompletata } = useLezioni()
   const [valore, setValore] = useState('')
   const [errore, setErrore] = useState('')
-  const [tentativi, setTentativi] = useState(0)
+  const [suggerimento, setSuggerimento] = useState<string | null>(null)
+  const [inviando, setInviando] = useState(false)
   const superata = completate.has(corrente.id)
 
-  function verifica(e: FormEvent) {
+  async function verifica(e: FormEvent) {
     e.preventDefault()
-    // MOCK: confronto nel browser. In produzione: chiamata al server, che conosce la flag e assegna gli XP.
-    if (valore.trim() === flag) {
-      setErrore('')
-      segnaCompletata(corrente.id, true)
-    } else {
-      setTentativi((t) => t + 1)
-      setErrore(
-        valore.trim()
-          ? 'Flag non corretta. Controlla di averla copiata tutta, parentesi comprese.'
-          : 'Incolla la flag.',
-      )
+    if (inviando) return
+    if (!valore.trim()) {
+      setErrore('Incolla la flag.')
+      return
     }
+    setInviando(true)
+    // La flag giusta non sta in questo file: la conosce solo il server.
+    const risposta = await inviaFlag(corrente.modulo.slug, corrente.lezione.slug, valore)
+    setInviando(false)
+
+    if (!risposta.ok) {
+      setErrore(risposta.messaggio)
+      return
+    }
+    if (risposta.superato) {
+      setErrore('')
+      setSuggerimento(null)
+      segnaCompletata(corrente.id, true)
+      return
+    }
+    setErrore('Flag non corretta. Controlla di averla copiata tutta, parentesi comprese.')
+    setSuggerimento(risposta.suggerimento)
   }
 
   if (superata) return <Superata xp={corrente.lezione.xp} testo="Flag corretta! Missione compiuta 🏴" />
@@ -242,8 +275,8 @@ function ProvaFlag({ flag, suggerimento, corrente }: { flag: string; suggeriment
           aria-describedby={errore ? 'flag-errore' : undefined}
           className="min-w-0 flex-1 rounded-lg border border-white/15 bg-[#07070c] px-4 py-2.5 font-mono text-sm text-text caret-hack outline-none focus:border-brand focus:ring-2 focus:ring-brand/40"
         />
-        <button type="submit" className={PULSANTE_PRIMARIO}>
-          Verifica la flag
+        <button type="submit" disabled={inviando} className={PULSANTE_PRIMARIO}>
+          {inviando ? 'Verifico…' : 'Verifica la flag'}
         </button>
       </div>
       {errore && (
@@ -251,10 +284,8 @@ function ProvaFlag({ flag, suggerimento, corrente }: { flag: string; suggeriment
           ✗ {errore}
         </p>
       )}
-      {suggerimento && tentativi > 0 && (
-        <p className="rounded-lg border border-brand/40 bg-brand/10 px-4 py-3 text-sm text-text/85">
-          💡 {suggerimento}
-        </p>
+      {suggerimento && (
+        <p className="rounded-lg border border-brand/40 bg-brand/10 px-4 py-3 text-sm text-text/85">💡 {suggerimento}</p>
       )}
     </form>
   )
@@ -296,7 +327,7 @@ export default function ProvaLezione() {
         {prova?.tipo === 'quiz' ? (
           <Quiz domande={prova.domande} soglia={prova.soglia} corrente={c} />
         ) : prova?.tipo === 'flag' ? (
-          <ProvaFlag flag={prova.flag} suggerimento={prova.suggerimento} corrente={c} />
+          <ProvaFlag corrente={c} />
         ) : (
           <PulsanteCompletata modulo={c.modulo.slug} lezione={c.lezione.slug} />
         )}

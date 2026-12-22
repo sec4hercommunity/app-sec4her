@@ -16,10 +16,10 @@ spinti su GitHub, 13 tabelle con RLS attiva, open redirect chiuso. Restano quest
 - [ ] **`main` ha ancora un solo commit.** 48 commit vivono su `backend-auth`, mai revisionati né uniti.
       **Blocca la pubblicazione**: Vercel pubblica `main`, quindi oggi il sito pubblico sarebbe la
       versione vuota di settembre.
-- [ ] **Risposte dei quiz e flag viaggiano nel browser.** `components/lezione/Prova.tsx` confronta nel
-      client: chiunque abbia un account — e la registrazione è libera — legge tutte le soluzioni.
-      Il database è pronto dal 13/12 (`lesson_secrets`, `verifica_quiz`, `verifica_flag`), **manca solo
-      il collegamento dell'app**. È l'unico buco di sicurezza vero ancora aperto.
+- [x] ~~**Risposte dei quiz e flag viaggiano nel browser.**~~ **Chiuso il 22/12.** Misurato con `curl`
+      prima di toccare il codice: una sola richiesta a `/lezioni` consegnava **35 risposte giuste e la
+      flag**, non solo quelle della lezione aperta. Ora il browser manda le risposte e riceve solo
+      l'esito (`app/(riservata)/lezioni/azioni.ts`). Riprovato con `curl` dopo: **0 e 0**.
 - [ ] **Non esiste una landing pubblica.** `/` rimanda a `/home`, che è riservata: chi arriva senza
       account vede solo "Accedi". È il deliverable della **Fase 1** e manca.
 - [ ] **Cancellazione account e pagina privacy**: obblighi di legge (GDPR art. 17 e art. 13) dal momento
@@ -100,8 +100,11 @@ Zero tabelle create, zero RLS, zero SQL.
 - [ ] **Landing pubblica**: `/` smette di rimandare al login e diventa una vera porta d'ingresso
 - [ ] **Pubblicazione su Vercel** → `docs/PUBBLICARE-ONLINE.md`, sette passi
 - [ ] Le tre impostazioni nel pannello Supabase (sezione 0) + template email in italiano
-- [ ] **B3, prima metà**: quiz e flag verificati **sul server**, flag **fuori** dal frontmatter MDX
-      → test: `curl` sulla pagina della lezione **non** trova `sec4her{`
+- [x] **B3, prima metà**: quiz e flag verificati **sul server** ✅ *22/12*
+      → le soluzioni restano nel frontmatter (comodo per chi scrive) ma non escono dal server: le legge
+        `lib/prove.ts`, che ha `server-only` in cima
+      → l'esito dice **quali** domande hai sbagliato, mai **quale** fosse la risposta giusta
+      → 13 controlli sulla correzione + 6 chiamate vere all'azione via HTTP: tutti passati
 
 ### Blocco 2 — 24 → 27 dicembre · il cuore: l'app parla col database
 

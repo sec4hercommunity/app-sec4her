@@ -23,7 +23,7 @@
    ========================================================================= */
 
 window.INFRA = {
-  aggiornato: '2026-12-21',
+  aggiornato: '2026-12-22',
 
   intro:
     'Questa è la radiografia dell’applicazione: ogni scatola è un pezzo vero, e cliccandola ' +
@@ -211,13 +211,13 @@ window.INFRA = {
         },
         {
           id: 'azioni',
-          nome: 'Server Actions · auth/azioni.ts',
+          nome: 'Server Actions',
           icona: '⚡',
           chi: 'nostro',
           stato: 'fatto',
           cose: 'Funzioni che il browser può chiamare ma che girano sul server. Sostituiscono i vecchi endpoint API: niente URL da proteggere a mano.',
-          ruolo: 'Cinque azioni: accedi, registrati, esci, password dimenticata, nuova password. Le password non passano mai verso un database nostro: le gestisce Supabase Auth.',
-          dove: 'auth/azioni.ts, più app/(riservata)/profilo/azioni.ts per il cambio nome.',
+          ruolo: 'Cinque per l’accesso: accedi, registrati, esci, password dimenticata, nuova password — le password non passano mai verso un database nostro, le gestisce Supabase Auth. Due per le lezioni, dal 22/12: inviaQuiz e inviaFlag correggono le prove sul server e restituiscono solo l’esito.',
+          dove: 'auth/azioni.ts (accesso), app/(riservata)/lezioni/azioni.ts (prove), app/(riservata)/profilo/azioni.ts (cambio nome).',
           attenzione: 'Ogni azione rifà sul server i controlli dei campi, perché quelli del browser si aggirano con la console in dieci secondi. I messaggi d’errore non dicono mai se un’email è registrata o no, altrimenti il modulo di login diventa uno strumento per scoprire chi fa parte della community. L’azione del profilo prende l’id dalla sessione verificata, mai dal modulo: altrimenti si potrebbe modificare il profilo di un’altra.',
           costo: '—',
         },
@@ -254,7 +254,7 @@ window.INFRA = {
           cose: 'La parte di React che gira davvero dentro il browser: menu, modali, barre di avanzamento, animazioni.',
           ruolo: 'useUtente() dà nome ed email dell’utente per scriverli nell’intestazione. Serve SOLO a mostrare.',
           dove: 'auth/contesto.ts, auth/ProviderUtente.tsx, components/.',
-          attenzione: 'Niente di ciò che sta qui è una difesa. Nascondere un pulsante non impedisce di chiamare l’azione: la stessa verifica va rifatta sul server, sempre.',
+          attenzione: 'Niente di ciò che sta qui è una difesa. Nascondere un pulsante non impedisce di chiamare l’azione: la stessa verifica va rifatta sul server, sempre. Prova.tsx è l’esempio: fino al 22/12 correggeva i quiz da solo, quindi le risposte giuste dovevano per forza arrivargli. Ora manda le risposte e aspetta l’esito, e in quel file la soluzione non esiste più.',
           costo: '—',
         },
         {
@@ -266,7 +266,7 @@ window.INFRA = {
           cose: 'Markdown con dentro componenti React: si scrive come una nota di Obsidian, ma può contenere simulatori e quiz interattivi.',
           ruolo: 'Le lezioni sono file in content/lezioni/<modulo>/. lib/catalogo.ts li legge sul server e ricava dal frontmatter titolo, durata, XP, ordine e prove.',
           dove: 'content/lezioni/, lib/catalogo.ts, components/lezione/, mdx-components.tsx.',
-          attenzione: 'Un file MDX è codice, non testo: può eseguire componenti. Per questo li scrivono solo founder e co-founder. E oggi c’è un problema vero: risposte dei quiz e flag stanno nel frontmatter, quindi arrivano nel browser. Chiunque abbia un account — e la registrazione è libera — legge tutte le soluzioni.',
+          attenzione: 'Un file MDX è codice, non testo: può eseguire componenti. Per questo li scrivono solo founder e co-founder. Le soluzioni stanno ancora nel frontmatter, ma dal 22/12 non escono più dal server: le legge lib/prove.ts, che ha “server-only” in cima — se un componente del browser provasse a importarlo, la build si fermerebbe invece di spedire le soluzioni a tutte.',
           costo: '—',
         },
         {
@@ -347,7 +347,7 @@ window.INFRA = {
           cose: 'Piccoli programmi che girano dentro il database. Alcuni hanno più poteri di chi li chiama (security definer): leggono la cassaforte senza esporla.',
           ruolo: 'verifica_quiz e verifica_flag confrontano la risposta nel database e restituiscono solo giusto/sbagliato. completa_lezione assegna gli XP una volta sola. iscriviti_evento blocca la riga dell’evento prima di contare i posti. crea_gruppo e unisciti_gruppo fanno rispettare i limiti dei CTF.',
           dove: 'supabase/migrations/ (lezioni, eventi, ctf, rinforzi).',
-          attenzione: 'Scritte, applicate e verificate, ma NESSUNA è ancora chiamata dall’app. Due dettagli che le rendono sicure: search_path vuoto, così nessuno può far eseguire una propria funzione al posto di quelle di sistema; e il blocco della riga (for update) prima di contare, perché tra la lettura e la scrittura due persone possono cliccare insieme sull’ultimo posto ed entrare entrambe.',
+          attenzione: 'Dal 22/12 l’app chiama verifica_quiz e verifica_flag; le altre aspettano ancora. Attenzione però: rispondono solo per le lezioni presenti nelle tabelle, che oggi sono vuote, quindi in pratica corregge ancora il frontmatter (sempre sul server). Due dettagli che le rendono sicure: search_path vuoto, così nessuno può far eseguire una propria funzione al posto di quelle di sistema; e il blocco della riga (for update) prima di contare, perché tra la lettura e la scrittura due persone possono cliccare insieme sull’ultimo posto ed entrare entrambe.',
           costo: '—',
         },
         {
@@ -551,14 +551,15 @@ window.INFRA = {
     },
     {
       id: 'flag',
-      nome: 'Mando la flag di un lab',
-      stato: 'corso',
+      nome: 'Mando la flag o il quiz di una lezione',
+      stato: 'fatto',
       passi: [
-        { pezzo: 'mdx', testo: 'OGGI: la flag giusta sta nel frontmatter del file MDX della lezione.' },
-        { pezzo: 'client', testo: 'OGGI: il confronto avviene dentro il browser, in Prova.tsx. Quindi la risposta viaggia fino al browser — e chiunque abbia un account, cioè chiunque, può leggerla. È l’unico buco di sicurezza ancora aperto.' },
-        { pezzo: 'sb-fn', testo: 'DOMANI: una Server Action chiama verifica_flag() nel database, che confronta con un hash bcrypt e restituisce solo giusto/sbagliato.' },
-        { pezzo: 'sb-db', testo: 'DOMANI: la flag vive in lesson_secrets, che nessun ruolo del browser può leggere. Nemmeno aprendo il database si risale alla flag.' },
-        { pezzo: 'sb-fn', testo: 'DOMANI: gli XP si assegnano una volta sola, e un freno blocca oltre 10 tentativi al minuto.' },
+        { pezzo: 'client', testo: 'Scegli le risposte, o incolli la flag, e premi Verifica. Il browser sa cosa hai scelto: non sa se è giusto.' },
+        { pezzo: 'azioni', testo: 'Parte la Server Action inviaQuiz o inviaFlag. Primo controllo: la sessione, con verificaProfilo().' },
+        { pezzo: 'azioni', testo: 'Secondo controllo: modulo e lezione devono essere due voci vere del catalogo. Arrivano dal browser e finiscono in un import, quindi senza questo controllo sarebbero un percorso scelto da chi chiama.' },
+        { pezzo: 'sb-fn', testo: 'Prima strada: se la lezione è nel database, corregge verifica_quiz o verifica_flag dentro Postgres, con il freno a 10 tentativi al minuto e gli XP assegnati una volta sola.' },
+        { pezzo: 'mdx', testo: 'Seconda strada: finché le tabelle sono vuote, corregge il frontmatter letto da lib/prove.ts. Sempre sul server — è quello che conta — ma senza freno sui tentativi.' },
+        { pezzo: 'client', testo: 'Torna indietro solo l’esito: quante giuste, quali domande hai sbagliato e le spiegazioni. Mai la risposta giusta, altrimenti basterebbe un tentativo a caso per avere tutta la soluzione.' },
       ],
     },
     {
