@@ -17,7 +17,7 @@
 window.PROGETTO = {
   nome: 'Sec4Her',
   slogan: 'HACK THE FUTURE',
-  aggiornato: '2026-12-22',
+  aggiornato: '2026-12-23',
   scadenza: '2026-12-31',
 
   // Il motore: cosa è, in una frase.
@@ -36,8 +36,8 @@ window.PROGETTO = {
   carburante: [
     {
       nome: 'Progetto Supabase',
-      stato: 'corso',
-      nota: 'Progetto "sec4her", regione eu-west-1 (Irlanda, UE → GDPR ok), Postgres 17. IN PAUSA dal 22/12: sul piano gratuito i progetti si fermano dopo ~7 giorni senza traffico, e il nome amentxvlfwsxybmxccbz.supabase.co smette proprio di esistere nel DNS. Si riattiva dal pannello in un clic. Da ricordare per il lancio: un sito pubblicato che resta fermo una settimana si sveglia col database spento.',
+      stato: 'fatto',
+      nota: 'Progetto "sec4her", regione eu-west-1 (Irlanda, UE → GDPR ok), Postgres 17. RIATTIVATO il 23/12 e verificato (DNS e REST rispondono). Era andato in pausa il 22/12: sul piano gratuito i progetti si fermano dopo ~7 giorni senza traffico, e l’indirizzo del database smette proprio di esistere nel DNS — sembra un guasto, è solo risparmio. Si riattiva dal pannello in un clic. Da ricordare per il lancio: un sito pubblicato che resta fermo una settimana si sveglia col database spento.',
     },
     {
       nome: 'Variabili d’ambiente (.env.local)',
@@ -47,7 +47,7 @@ window.PROGETTO = {
     {
       nome: 'Tabelle del database',
       stato: 'corso',
-      nota: '13 tabelle create e protette: profiles, modules, lessons, quiz_questions, lesson_secrets, lesson_progress, lesson_attempts, events, event_private, event_registrations, ctfs, ctf_groups, ctf_group_members. Manca solo subscriptions (fase B7, gennaio).',
+      nota: '13 tabelle create e protette: profiles, modules, lessons, quiz_questions, lesson_secrets, lesson_progress, lesson_attempts, events, event_private, event_registrations, ctfs, ctf_groups, ctf_group_members. Manca solo subscriptions (fase B7, gennaio). Il 23/12 applicata anche la migrazione del 22/12 (esiti_quiz): ora il quiz può dire QUALI domande hai sbagliato senza rivelare la risposta giusta. Nessuna migrazione in sospeso.',
     },
     {
       nome: 'Impostazioni Auth nel pannello',
@@ -133,7 +133,7 @@ window.PROGETTO = {
         { nome: 'Sessione verificata sul server', stato: 'fatto', fase: 'B1', nota: 'lib/dal.ts con getClaims(): verifica la FIRMA del token, non si fida del cookie. Doppia difesa con proxy.ts.' },
         { nome: 'Tabella profiles + trigger', stato: 'fatto', fase: 'B2', nota: 'Applicata al database il 13/12. Il profilo nasce da solo a ogni registrazione.' },
         { nome: 'Pagina Il mio profilo', stato: 'fatto', fase: 'B2', nota: 'Cambio di nome e cognome. Verificata dal vivo.' },
-        { nome: 'Conferma email da telefono', stato: 'corso', nota: 'Il link arriva ma punta a localhost, quindi dal telefono non si apre. Si risolve da solo pubblicando su Vercel.' },
+        { nome: 'Conferma email da telefono', stato: 'corso', nota: 'Due problemi, non uno. (1) Il link punta a localhost: si risolve pubblicando su Vercel. (2) Anche dopo, il template standard di Supabase manda un codice legato al browser da cui ti sei registrata: se ti iscrivi dal computer e apri l’email dal telefono, la sessione non si apre lo stesso. Lo risolvono solo i nostri template (token_hash), che però il piano gratuito blocca. Regola intanto: registrati e apri il link dallo stesso dispositivo.' },
         { nome: 'Cancellazione account', stato: 'manca', fase: 'legale', nota: 'GDPR art. 17, diritto all’oblio: oggi un’utente NON può cancellarsi. Si può fare senza la chiave service_role, con una funzione Postgres security definer che elimina solo auth.uid().' },
         { nome: 'Informativa privacy + consenso', stato: 'manca', fase: 'legale', nota: 'GDPR art. 13. Raccogliete nome, cognome ed email senza dire chi tratta i dati, perché e dove stanno. Serve una pagina /privacy e un link nel form di registrazione.' },
         { nome: 'Cambio email', stato: 'manca', nota: 'Minore: per ora si fa a mano dal pannello Supabase.' },
@@ -151,7 +151,7 @@ window.PROGETTO = {
         { nome: 'RLS sui profili', stato: 'fatto', fase: 'B2', nota: 'Verificato dal vivo: un’anonima che prova a leggere i profili riceve permission denied.' },
         { nome: 'Permessi per colonna', stato: 'fatto', fase: 'B2', nota: 'La difesa che conta: le regole RLS proteggono le RIGHE, non le COLONNE. Senza questo, un’utente poteva modificare la propria riga e scriversi ruolo=admin. Verificato dal vivo.' },
         { nome: 'is_admin()', stato: 'fatto', fase: 'B2', nota: 'Pronta ma ancora non usata da nessuna pagina: serve dalla Fase B6. Oggi si diventa admin solo con una riga SQL.' },
-        { nome: 'Migrazioni versionate (CLI)', stato: 'fatto', nota: 'Supabase CLI collegata: le migrazioni stanno nel repo e si applicano con un comando, invece del copiaincolla nel pannello.' },
+        { nome: 'Migrazioni versionate (CLI)', stato: 'fatto', nota: 'Supabase CLI collegata: le migrazioni stanno nel repo e si applicano con un comando, invece del copiaincolla nel pannello. Dal 23/12 vale anche per le IMPOSTAZIONI (supabase/config.jsonc, “config push”): il pannello ha decine di interruttori e nessuna memoria di chi li ha mossi, il file sì. Regola: sempre “config diff” prima di “config push”.' },
         { nome: 'Test RLS con due account', stato: 'manca', nota: 'Le due prove che contano — A non legge il profilo di B, A non riesce a farsi admin — vanno fatte con due account veri. Finora verificato solo da anonima.' },
         { nome: 'lessons + progressi + XP', stato: 'corso', fase: 'B3', nota: 'TABELLE FATTE il 13/12, VERIFICA DELLE PROVE COLLEGATA il 22/12. Restano due cose: caricare moduli e lezioni nelle tabelle (oggi vuote, quindi la verifica passa ancora dal frontmatter) e leggere progressi e XP dal database invece che dalla memoria del browser, dove si azzerano a ogni ricaricamento.' },
         { nome: 'events + iscrizioni', stato: 'corso', fase: 'B4', nota: 'TABELLE FATTE il 13/12: events, event_private, event_registrations, con iscriviti_evento (blocco della riga sull\u2019ultimo posto), annulla_iscrizione, link_call e conteggi_iscrizioni. Resta da collegare l\u2019app e inserire gli eventi veri.' },
@@ -300,7 +300,8 @@ window.PROGETTO = {
         { nome: 'Pull request backend-auth → main, revisionata', stato: 'manca' },
         { nome: 'Landing pubblica', stato: 'fatto' },
         { nome: 'Pubblicare su Vercel', stato: 'manca' },
-        { nome: 'Impostazioni Supabase + template email in italiano', stato: 'corso' },
+        { nome: 'Impostazioni Supabase da codice (password 8, Redirect URL)', stato: 'fatto' },
+        { nome: 'Template email in italiano (scritti, bloccati dal piano gratuito)', stato: 'corso' },
         { nome: 'B3: quiz e flag verificati dal server', stato: 'fatto' },
       ],
     },
@@ -358,14 +359,15 @@ window.PROGETTO = {
      PROSSIMO PASSO — cosa fare adesso, se apri questa pagina e non ricordi.
      -------------------------------------------------------------------------- */
   prossimo: {
-    titolo: 'Caricare moduli e lezioni nelle tabelle, poi andare online',
+    titolo: 'Andare online: la pull request, poi Vercel',
     passi: [
-      'Le tabelle delle lezioni sono vuote: finché restano così la verifica delle prove passa dal frontmatter (sul server, ma senza freno sui tentativi) e gli XP si azzerano a ogni ricaricamento.',
-      'Da applicare al database: la migrazione del 22/12 che fa dire al quiz QUALI domande hai sbagliato (supabase/migrations/20261222120000_esiti_quiz.sql).',
-      'Prima della pubblicazione serve la pull request backend-auth → main: oggi main ha 1 commit, il sito pubblico sarebbe la versione vuota.',
-      'Tre cose nel pannello Supabase, solo tue: password minima 8, Redirect URL /auth/conferma, template email in italiano.',
-      'Pubblicare senza landing significa dare al mondo una schermata di login: la landing è il deliverable della Fase 1 e manca.',
-      'Sempre in sospeso, e sono obblighi di legge: cancellazione account e pagina privacy.',
+      'DA FARE TU, 2 minuti: farti admin. Table Editor → profiles → la tua riga → ruolo da "member" ad "admin". Nessuna può promuoversi da sola (i permessi per colonna lo impediscono): è voluto, ed è per questo che la prima admin va messa a mano. Non si fa con una migrazione, perché finirebbe su GitHub per sempre.',
+      'DA FARE TU: account Vercel su vercel.com/signup, entrando con GitHub. Poi si segue docs/PUBBLICARE-ONLINE.md dal passo 3.',
+      'DA FARE INSIEME, è il vero blocco: pull request backend-auth → main. Oggi main ha 1 commit e backend-auth ne ha 48: pubblicare adesso metterebbe online la versione vuota. Nessun altro passo della pubblicazione serve finché questo non è fatto.',
+      'Appena il sito è su Vercel: aggiungere l’indirizzo vero nei Redirect URL (una riga in supabase/config.jsonc + config push). Senza, chi si registra riceve un link che non riporta al sito.',
+      'Sviluppo: caricare moduli e lezioni nelle tabelle. Finché sono vuote la verifica delle prove passa dal frontmatter — sul server, quindi sicura, ma senza freno sui tentativi — e gli XP si azzerano a ogni ricaricamento.',
+      'Quando vuoi sbloccare le email: account su resend.com. Risolve due cose in una mossa, i template in italiano e il volume di email al lancio.',
+      'Sempre in sospeso, e sono obblighi di legge: cancellazione account (GDPR art. 17) e pagina privacy (art. 13).',
     ],
   },
 }
