@@ -48,9 +48,14 @@ Sezione **Lezioni** (`/lezioni`, `/lezioni/[modulo]`, `/lezioni/[modulo]/[lezion
 live sono dati finti in `data/lezioni-mock.ts` (`MODULI_BASE`); le lezioni sono file **MDX** in
 `content/lezioni/<modulo>/` (note da Obsidian) e `lib/catalogo.ts` le legge sul server dal frontmatter (titolo, durata,
 xp, ordine, prova quiz/flag, prossima, sessioneLive). I moduli completi si ottengono con `caricaCatalogo()` (server) o
-`useLezioni().moduli` (client), **mai** da `MODULI_BASE` direttamente. Stato (progressi, XP, iscrizioni) in
+`useLezioni().moduli` (client), **mai** da `MODULI_BASE` direttamente. Stato della pagina in
 `components/lezioni/LezioniProvider.tsx`; componenti MDX in `components/lezione/`, registrati in `mdx-components.tsx`.
-Quiz e flag oggi sono verificati nel browser (mock): in produzione vanno verificati lato server. Nei lab niente
+Dal 23/12 moduli e lezioni stanno anche nelle tabelle Supabase: il SQL non si scrive a mano, si rigenera con
+`npm run semina:lezioni` (`scripts/semina-lezioni.ts`), che legge i file MDX con le stesse funzioni del sito.
+**Quiz e flag si verificano sul server** (`app/(riservata)/lezioni/azioni.ts` → `verifica_quiz` / `verifica_flag` di
+Postgres, freno a 10 tentativi al minuto): le soluzioni non escono mai dal server e nel database la flag è solo un
+hash bcrypt. I **progressi** si leggono da `lesson_progress` (`lib/progressi.ts`) e arrivano al provider come stato
+iniziale: la memoria del browser serve solo ad aggiornare la pagina subito dopo una prova. Nei lab niente
 soluzioni pronte; mai dettagli di bug reali. Un file MDX è codice: solo contenuti di founder e co-founder.
 
 ```
@@ -100,6 +105,11 @@ npm run dev       # avvia l'app in sviluppo → http://localhost:3000
 npm run build     # build di produzione in .next/ (controlla anche i tipi TypeScript)
 npm run start     # avvia la build di produzione
 npm run lint      # controllo del codice (oxlint)
+
+npm run semina:lezioni   # rigenera la migrazione che carica moduli e lezioni su Supabase
+                         # (legge i file MDX; poi: npx supabase db push --remote)
+npm run prova:lezioni    # prova le difese delle lezioni con un account vero
+                         # (SEC4HER_EMAIL e SEC4HER_PASSWORD come variabili d'ambiente)
 ```
 
 ## Regole di lavoro

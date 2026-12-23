@@ -176,3 +176,35 @@ export async function inviaFlag(modulo: string, lezione: string, flag: unknown):
     xp: voce.xp,
   }
 }
+
+/* -------------------------------------------------------------------------- */
+/* LEZIONE SENZA PROVA: "segna come completata"                                */
+/* -------------------------------------------------------------------------- */
+
+export type RispostaCompletata = { ok: true; xp: number } | { ok: false; messaggio: string }
+
+// Finché i progressi stavano nella memoria del browser, questo pulsante non doveva chiedere
+// niente a nessuno: cambiava un valore in React. Ora che il percorso viene dal database deve
+// passare dal server, altrimenti la spunta sparisce al primo ricaricamento.
+//
+// Chi decide resta il database: completa_lezione rifiuta se la lezione ha una prova (non si
+// salta una prova spuntandola a mano) e se la lezione non è ancora sbloccata.
+export async function completaLezione(modulo: string, lezione: string): Promise<RispostaCompletata> {
+  await verificaProfilo()
+
+  const voce = await lezioneDelCatalogo(modulo, lezione)
+  if (!voce) return { ok: false, messaggio: 'Lezione non trovata.' }
+  if (voce.prova) return { ok: false, messaggio: 'Questa lezione ha una prova: va superata, non si può spuntare a mano.' }
+
+  const db = await idNelDatabase(modulo, lezione)
+  // Senza database (vetrina, o tabelle non ancora caricate) non c'è niente da salvare: la
+  // spunta resta nel browser, com'era prima. Meglio di un errore in faccia a chi studia.
+  if (!db) return { ok: true, xp: voce.xp }
+
+  const { data, error } = await db.supabase.rpc('completa_lezione', { p_lesson_id: db.id })
+  const esito = (data ?? {}) as Record<string, unknown>
+  if (error) return { ok: false, messaggio: 'Non è stato possibile salvare. Riprova.' }
+  if (typeof esito.errore === 'string') return { ok: false, messaggio: messaggio(esito.errore) }
+
+  return { ok: true, xp: voce.xp }
+}

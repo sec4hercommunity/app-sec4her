@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useEventi } from '@/components/eventi/useEventi'
 import { anteprimaAttiva, PARAM_ANTEPRIMA } from '@/config/anteprima'
-import { COMPLETATE_INIZIALI, SESSIONI_LIVE } from '@/data/lezioni-mock'
+import { SESSIONI_LIVE } from '@/data/lezioni-mock'
 import type { Evento, Iscrizione } from '@/lib/eventi'
 import { xpTotali, type Modulo } from '@/lib/lezioni'
 import AvvisoAnteprima from './AvvisoAnteprima'
@@ -24,11 +24,25 @@ type ValoreLezioni = {
 
 const ContestoLezioni = createContext<ValoreLezioni | null>(null)
 
-// Stato della sezione Lezioni condiviso tra percorso, moduli e lezioni, tenuto in memoria con React.
-// Con Supabase: progressi, XP e iscrizioni verranno letti e scritti sul database
-// (e le prove verificate sul server, non qui).
-export default function LezioniProvider({ moduli, children }: { moduli: Modulo[]; children: ReactNode }) {
-  const [completate, setCompletate] = useState<ReadonlySet<string>>(() => new Set(COMPLETATE_INIZIALI))
+// Stato della sezione Lezioni condiviso tra percorso, moduli e lezioni.
+//
+// "completateIniziali" arriva dal SERVER (lib/progressi.ts, tabella lesson_progress): è il
+// percorso vero di chi sta guardando. Prima partiva sempre da un elenco vuoto, ed è per questo
+// che ricaricando la pagina i progressi sparivano.
+//
+// Da qui in avanti la memoria del browser serve solo a far cambiare la pagina SUBITO dopo una
+// prova superata, senza aspettare un altro giro sul server: il salvataggio vero l'ha già fatto
+// il database dentro verifica_quiz / verifica_flag / completa_lezione.
+export default function LezioniProvider({
+  moduli,
+  completateIniziali = [],
+  children,
+}: {
+  moduli: Modulo[]
+  completateIniziali?: readonly string[]
+  children: ReactNode
+}) {
+  const [completate, setCompletate] = useState<ReadonlySet<string>>(() => new Set(completateIniziali))
   const { iscrizioni, iscritteTotali, iscriviti, annullaIscrizione } = useEventi(SESSIONI_LIVE)
 
   // Modalità anteprima (SOLO sviluppo). All'inizio conta solo il flag in config (così server e client combaciano);

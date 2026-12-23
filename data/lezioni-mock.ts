@@ -4,10 +4,10 @@
 // - MODULI_BASE: i 7 moduli. Le lezioni di un modulo arrivano dai file MDX nella sua cartella
 //   content/lezioni/<slug del modulo>/ (titolo, durata, xp, prova… dal frontmatter, vedi lib/catalogo.ts).
 //   Se la cartella non c'è, si usano le lezioni di esempio scritte qui ("note in preparazione").
-// - COMPLETATE_INIZIALI: le lezioni già completate dall'utente di prova.
 // - SESSIONI_LIVE: le sessioni live settimanali (si prenotano come gli eventi).
-// Progressi e iscrizioni fatti nel sito restano solo nella memoria del browser e spariscono ricaricando la pagina.
-// Con Supabase: progressi e sessioni dal database, l'elenco delle lezioni può restare qui o passare in una tabella.
+// I PROGRESSI NON STANNO PIÙ QUI: dal 23/12 si leggono dal database (lib/progressi.ts, tabella
+// lesson_progress) e non spariscono più ricaricando la pagina. Restano finti le SESSIONI LIVE e
+// le iscrizioni, che vivono ancora nella memoria del browser.
 
 import { LINKS } from '@/config/links'
 import type { Modulo, SessioneLive } from '@/lib/lezioni'
@@ -153,9 +153,6 @@ export const MODULI_BASE: Modulo[] = [
     lezioni: [],
   },
 ]
-
-// L'utente di prova parte da zero: la lezione 2 si sblocca superando il quiz della lezione 1.
-export const COMPLETATE_INIZIALI: string[] = []
 
 const GIORNO = 24 * 60 * 60 * 1000
 
