@@ -302,7 +302,28 @@ atteso e spunta la casella (`[ ]` → `[x]`). Se qualcosa non va, scrivilo nella
 
 ---
 
-## 9. Controlli finali (per chi sviluppa)
+## 9. Pulizia prima di aprire al pubblico
+
+Non c’è un ambiente di test separato: il progetto Supabase su cui sviluppiamo è lo stesso
+che servirà il sito pubblico. Comodo (un database solo, una serie di chiavi sola), ma vuol
+dire che tutto quello che proviamo oggi resta dentro. **Da fare prima del lancio, non dopo.**
+
+- [ ] **Account di prova cancellati** — Supabase → Authentication → Users: via tutti quelli
+      usati per provare. Restano solo le persone vere. (Il profilo in `profiles` sparisce da
+      solo: è collegato con `on delete cascade`.)
+- [ ] **Dati finti fuori dalle tabelle** — Eventi, CTF e moduli inseriti “tanto per provare”
+      vanno via: un evento inventato sul sito pubblico è peggio di nessun evento.
+- [ ] **Almeno un’admin vera** — Dopo la pulizia, controlla che ci sia ancora una riga con
+      `ruolo = 'admin'`: nessuna può promuoversi da sola, quindi cancellando l’account
+      sbagliato si resta chiuse fuori dalla parte di amministrazione.
+- [ ] **Indirizzi di prova fuori dai Redirect URL** — In `supabase/config.jsonc` deve restare
+      `localhost` (serve a sviluppare) + l’indirizzo vero. Niente indirizzi di anteprima
+      dimenticati: ogni voce in quella lista è un posto dove Supabase accetta di rimandare
+      chi fa il login.
+
+---
+
+## 10. Controlli finali (per chi sviluppa)
 
 - [ ] `npx tsc --noEmit` → nessun errore.
 - [ ] `npm run lint` → nessun avviso.

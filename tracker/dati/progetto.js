@@ -63,7 +63,7 @@ window.PROGETTO = {
       nome: 'Servizio email vero (SMTP)',
       stato: 'manca',
       fase: 'sblocca due cose',
-      nota: 'Le email gratuite di Supabase sono poche unità all’ora: al lancio, dalla quarta iscritta in poi l’email non arriva. Dal 23/12 sappiamo che lo stesso servizio blocca anche i template personalizzati. Collegare Resend (3.000 email/mese gratis) risolve tutti e due i problemi in una mossa, quindi è salito di priorità.',
+      nota: 'NON serve per sviluppare: per 2-3 account di prova le email di cortesia di Supabase bastano. Serve per APRIRE. Sono poche unità all’ora: al lancio, dalla quarta iscritta in poi l’email non arriva, e chi non riceve la conferma non entra mai. Dal 23/12 sappiamo che lo stesso servizio blocca anche i template personalizzati. Resend (3.000 email/mese gratis) risolve volume e template in una mossa, e fa partire le email dal nostro mittente invece che da uno condiviso con migliaia di progetti, quindi finiscono meno in spam. VINCOLO: pretende un dominio nostro verificato, quindi viene DOPO il dominio. Mai provarlo con indirizzi inventati: i rimbalzi bruciano la reputazione del mittente e Resend sospende l’account sopra il 2-3%.',
     },
     {
       nome: 'Sito online (Vercel)',
@@ -110,13 +110,15 @@ window.PROGETTO = {
       orbita: 1,
       descrizione: 'Come il sito smette di essere localhost e diventa un indirizzo che si può dare a qualcuno. Guida passo-passo in docs/PUBBLICARE-ONLINE.md.',
       nodi: [
+        { nome: 'Un solo database, anche in produzione', stato: 'corso', nota: 'Scelta da tenere a mente: non esiste un ambiente di test separato. Il progetto Supabase su cui stiamo sviluppando è lo STESSO che servirà il sito pubblico. Va bene così (un secondo progetto vuol dire due database, due serie di chiavi e migrazioni da applicare due volte), ma ha una conseguenza precisa: gli account di prova di oggi resteranno nel database delle iscritte vere. Prima del lancio vanno cancellati, e vanno svuotate le tabelle con i dati finti di prova. Da mettere nella checklist del pentest.' },
         { nome: 'Guida alla pubblicazione', stato: 'fatto', nota: 'Scritta il 21/12: docs/PUBBLICARE-ONLINE.md. Sette passi, dalla creazione dell’account al dominio, con i tre errori che rompono la registrazione.' },
-        { nome: 'Account Vercel', stato: 'manca', nota: 'Si entra con GitHub, piano Hobby gratuito, nessuna carta. Vietato l’uso commerciale: quando arriva Stripe si passa a Pro (20 $/mese).' },
+        { nome: 'Account Vercel', stato: 'fatto', nota: 'FATTO il 23/12, piano Hobby gratuito, entrando con GitHub: nessuna carta, nessun costo. Hobby è identico a Pro per tutto quello che serve ora, HTTPS compreso.' },
+        { nome: 'PASSARE A VERCEL PRO', stato: 'manca', fase: 'prima di incassare', nota: 'DA NON DIMENTICARE, scritto qui apposta. Non c’entra niente con HTTPS: il lucchetto nel browser ce l’ha già Hobby, gratis e rinnovato da solo. Pro (20 $/mese) serve per un solo motivo: le condizioni d’uso di Vercel VIETANO l’uso commerciale sul piano Hobby. Il giorno in cui parte il primo abbonamento Stripe, il sito sta fuori dalle regole finché non si passa a Pro. Momento esatto in cui farlo: insieme alla Fase B7 (Stripe), non prima. Prima di allora pagare sarebbe soldi buttati.' },
         { nome: 'Repo collegato a Vercel', stato: 'manca', nota: 'Da quel momento ogni git push ripubblica il sito da solo, e ogni pull request ottiene un indirizzo di anteprima che la co-founder può aprire senza installare niente.' },
         { nome: 'Variabili d’ambiente su Vercel', stato: 'manca', nota: 'Le tre NEXT_PUBLIC_. SITE_URL deve essere l’indirizzo vero: se resta localhost, chi si registra riceve un link rotto e noi non ce ne accorgiamo. Mai la chiave service_role: scavalca RLS e in una NEXT_PUBLIC_ finirebbe nel browser di chiunque.' },
         { nome: 'Site URL e Redirect URL di produzione', stato: 'manca', nota: 'Supabase rifiuta di rimandare l’utente a un indirizzo che non conosce: è una difesa contro gli open redirect. Senza questo passo la registrazione si rompe in produzione.' },
         { nome: 'Landing pubblica', stato: 'fatto', fase: 'Fase 1', nota: 'FATTA il 22/12. La radice non rimanda più al login: è una vetrina vera, con il percorso dei 7 moduli, cosa si trova dentro e il metodo. Nessun link porta a una pagina riservata, così una visitatrice non sbatte contro la schermata di accesso. Il titolo è scritto nell’HTML e non disegnato da JavaScript: è quello che legge Google e quello che finisce nell’anteprima quando si incolla il link in chat.' },
-        { nome: 'Dominio sec4her', stato: 'manca', nota: '10-15 €/anno da un registrar. HTTPS lo fa Vercel da solo e lo rinnova da solo. Cambiando dominio vanno rifatte le variabili e i Redirect URL.' },
+        { nome: 'Dominio sec4her', stato: 'manca', fase: 'sblocca Resend', nota: '10-15 €/anno da un registrar: è l’UNICA spesa obbligatoria di tutto il progetto prima di incassare. HTTPS lo fa Vercel da solo e lo rinnova da solo, anche su Hobby. Da sapere: Resend pretende un dominio tuo per spedire a indirizzi qualsiasi, quindi l’ordine è prima il dominio e poi le email vere. E comunque un indirizzo tipo sec4her-xyz.vercel.app non si mette su un volantino. Cambiando dominio vanno rifatte le variabili e i Redirect URL.' },
       ],
     },
 
