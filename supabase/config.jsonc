@@ -57,9 +57,10 @@
       // Configure one of the supported pooler modes: `transaction`, `session`.
       "pool_mode": "transaction",
       // How many server connections to allow per user/database pair.
-      "default_pool_size": 20,
+      // Allineato al progetto remoto (non toccare senza motivo: è una scelta di capacità).
+      "default_pool_size": 15,
       // Maximum number of client connections allowed.
-      "max_client_conn": 100
+      "max_client_conn": 200
     },
 
     // "vault": {
@@ -170,10 +171,9 @@
     },
 
     // Store vector embeddings in S3 for large and durable datasets
+    // Non lo usiamo: tenuto spento come sul progetto remoto.
     "vector": {
-      "enabled": true,
-      "max_buckets": 10,
-      "max_indexes": 5,
+      "enabled": false,
 
       // Vector Buckets is available to Supabase Pro plan.
       // "buckets": {
@@ -265,9 +265,10 @@
       // they signed in with a one-time password, magic link, or recovery link.
       // "require_current_password": true,
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
-      "max_frequency": "1s",
+      // Un minuto fra un’email e l’altra: è un freno contro l’abuso del modulo, non un fastidio.
+      "max_frequency": "1m0s",
       // Number of characters used in the email OTP.
-      "otp_length": 6,
+      "otp_length": 8,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
       "otp_expiry": 3600,
 
@@ -282,13 +283,24 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Template delle email, in italiano. I file stanno in supabase/templates/ e si spingono
+      // sul progetto con "npx supabase config push": cosi' non si incollano a mano nel pannello,
+      // e le modifiche restano nella storia del repo come tutto il resto.
+      //
+      // Non e' una questione di lingua: i template standard di Supabase puntano al suo indirizzo
+      // di verifica, non al nostro /auth/conferma, quindi il link NON aprirebbe la sessione.
+      // {{ .SiteURL }} viene da auth.site_url qui sotto: al momento della pubblicazione va
+      // cambiato con l'indirizzo vero, altrimenti le email partono con link a localhost.
+      "template": {
+        "confirmation": {
+          "subject": "Conferma il tuo account Sec4Her",
+          "content_path": "./supabase/templates/conferma-account.html"
+        },
+        "recovery": {
+          "subject": "Scegli una nuova password per Sec4Her",
+          "content_path": "./supabase/templates/nuova-password.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
@@ -305,7 +317,8 @@
       // To block new signups only, set enable_signup = false under [auth] instead.
       "enabled": false,
       // If enabled, users need to confirm their phone number before signing in.
-      "enable_confirmations": false,
+      // Allineato al remoto. Inerte: l’SMS è spento sopra ("enabled": false).
+      "enable_confirmations": true,
       // Template for sending OTP to users
       "template": "Your code is {{ .Code }}",
       // Controls the minimum amount of time that must pass before sending another sms otp.
@@ -354,9 +367,11 @@
       "max_enrolled_factors": 10,
 
       // Control MFA via App Authenticator (TOTP)
+      // Acceso sul progetto remoto, e resta acceso: il secondo fattore è esattamente
+      // il genere di cosa che non si spegne per distrazione.
       "totp": {
-        "enroll_enabled": false,
-        "verify_enabled": false
+        "enroll_enabled": true,
+        "verify_enabled": true
       },
 
       // Configure MFA via Phone Messaging

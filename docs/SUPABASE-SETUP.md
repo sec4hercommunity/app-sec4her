@@ -52,10 +52,31 @@ In **Authentication → URL Configuration**:
 
 (Quando pubblicheremo su Vercel aggiungeremo qui anche l'indirizzo vero.)
 
-## 4. Email in italiano (consigliato)
+## 4. Email in italiano
 
-In **Authentication → Emails → Templates**. I link qui sotto funzionano anche se l'email si apre da un altro
-dispositivo (telefono) rispetto a quello della registrazione.
+> ⛔ **Oggi non si possono cambiare.** Supabase blocca la modifica dei template sul piano gratuito finché si usa
+> il suo servizio email: *"Email template modification is not available for free tier projects using the default
+> email provider"*. Vale anche dal pannello, non solo dalla riga di comando.
+>
+> **Si sbloccano collegando un SMTP tuo** (Resend, 3.000 email/mese gratis) in **Authentication → Emails → SMTP
+> Settings**. Serve comunque prima del lancio, quindi i due problemi si risolvono con la stessa mossa.
+
+I template italiani sono **già scritti e versionati**: `supabase/templates/conferma-account.html` e
+`nuova-password.html`, dichiarati in `supabase/config.jsonc`. Appena l'SMTP è collegato basta:
+
+```bash
+npx supabase config push
+```
+
+**Cosa cambia davvero avendoli.** Non è una questione di lingua. Il template standard manda a un indirizzo di
+verifica di Supabase che poi rimbalza su `/auth/conferma` con un **codice legato al browser** da cui ti sei
+registrata (PKCE). Se apri l'email **sul telefono** e ti eri registrata **dal computer**, quel codice non si può
+usare e il link non apre la sessione. I nostri template usano invece `token_hash`, che funziona da qualsiasi
+dispositivo — ed è così che la gente legge davvero la posta.
+
+Finché restiamo sui template standard: **registrati e apri il link di conferma dallo stesso dispositivo.**
+
+Per riferimento, il contenuto (lo stesso che sta nei file):
 
 **Confirm signup** — oggetto: `Conferma il tuo account Sec4Her`
 

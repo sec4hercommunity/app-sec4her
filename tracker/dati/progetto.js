@@ -51,18 +51,19 @@ window.PROGETTO = {
     },
     {
       nome: 'Impostazioni Auth nel pannello',
-      stato: 'corso',
-      nota: 'Conferma email già attiva. Da sistemare a mano: password minima 8, Redirect URL /auth/conferma.',
+      stato: 'fatto',
+      nota: 'FATTE il 23/12, e da codice invece che a mano: password minima 8, password con lettere e numeri, Redirect URL /auth/conferma. Stanno in supabase/config.jsonc e si applicano con “npx supabase config push”. Il file era pieno di valori di default da sviluppo locale: spingerlo così com’era avrebbe spento il secondo fattore (MFA) e abbassato il freno sulle email da 1 minuto a 1 secondo. Riallineato prima di spingere: 13 differenze diventate 3.',
     },
     {
       nome: 'Template email in italiano',
-      stato: 'manca',
-      nota: 'Non facoltativo: i template standard non passano da /auth/conferma, quindi il link di conferma non apre la sessione. HTML pronto in docs/SUPABASE-SETUP.md §4.',
+      stato: 'corso',
+      nota: 'SCRITTI e versionati il 23/12 (supabase/templates/), ma Supabase BLOCCA la modifica dei template sul piano gratuito finché si usa il suo servizio email: vale anche dal pannello, non solo da riga di comando. Si sbloccano collegando un SMTP nostro. Cosa cambia davvero: il template standard manda un codice legato al browser da cui ti sei registrata, quindi se apri l’email sul telefono e ti eri registrata dal computer il link non apre la sessione. I nostri usano token_hash e funzionano da qualsiasi dispositivo.',
     },
     {
       nome: 'Servizio email vero (SMTP)',
       stato: 'manca',
-      nota: 'Le email gratuite di Supabase sono poche unità all’ora. Al lancio, dalla quarta iscritta in poi l’email non arriva. Serve Resend o Brevo.',
+      fase: 'sblocca due cose',
+      nota: 'Le email gratuite di Supabase sono poche unità all’ora: al lancio, dalla quarta iscritta in poi l’email non arriva. Dal 23/12 sappiamo che lo stesso servizio blocca anche i template personalizzati. Collegare Resend (3.000 email/mese gratis) risolve tutti e due i problemi in una mossa, quindi è salito di priorità.',
     },
     {
       nome: 'Sito online (Vercel)',
