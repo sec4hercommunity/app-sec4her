@@ -89,6 +89,12 @@ async function rest(percorso, opzioni = {}) {
 
 const rpc = (nome, parametri) => rest(`rpc/${nome}`, { method: 'POST', body: JSON.stringify(parametri) })
 
+// Il messaggio che il database ha davvero risposto, invece di un generico "non ha funzionato".
+function dettaglio(corpo) {
+  if (!corpo || typeof corpo !== 'object') return 'nessun dettaglio'
+  return [corpo.message, corpo.hint, corpo.details].filter(Boolean).join(' · ') || JSON.stringify(corpo)
+}
+
 /* ---- la batteria ---- */
 
 async function main() {
@@ -154,19 +160,50 @@ async function main() {
     }
     return ferma(...righe)
   }
-  esito(true, 'Login riuscito')
+  // Il ruolo con cui il database ci vede sta scritto nel token. Leggerlo costa niente ed
+  // evita di indovinare: con "anon" invece di "authenticated" non si vedrebbe quasi niente,
+  // e sembrerebbe un problema di permessi quando invece è un problema di sessione.
+  let ruolo = '?'
+  try {
+    ruolo = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString()).role ?? '?'
+  } catch {
+    /* token in un formato che non conosciamo: non è un motivo per fermarsi */
+  }
+  esito(ruolo === 'authenticated', 'Login riuscito', `il database ti vede come "${ruolo}"`)
 
-  /* 2. Le lezioni pubblicate si vedono */
-  const lezioni = await rest('lessons?select=module_slug,slug,titolo,prova_tipo,ordine&order=module_slug,ordine')
+  /* 2. I moduli: la mappa del percorso è pubblica apposta.
+        Serve da pietra di paragone: se questa riesce e le lezioni no, il problema non è la
+        connessione né la chiave, ma i permessi o il contenuto di quella tabella. */
+  const moduli = await rest('modules?select=slug,numero&order=numero.asc')
+  const quantiModuli = Array.isArray(moduli.corpo) ? moduli.corpo.length : 0
+  esito(
+    quantiModuli > 0,
+    'I moduli del percorso si leggono',
+    Array.isArray(moduli.corpo) ? `${quantiModuli} moduli` : `HTTP ${moduli.stato} — ${dettaglio(moduli.corpo)}`,
+  )
+
+  /* 3. Le lezioni pubblicate si vedono */
+  const lezioni = await rest('lessons?select=module_slug,slug,titolo,prova_tipo,ordine&order=module_slug.asc,ordine.asc')
   const elenco = Array.isArray(lezioni.corpo) ? lezioni.corpo : []
-  esito(elenco.length > 0, 'I metadati delle lezioni si leggono da loggata', `${elenco.length} lezioni`)
+  esito(
+    elenco.length > 0,
+    'I metadati delle lezioni si leggono da loggata',
+    Array.isArray(lezioni.corpo)
+      ? `${elenco.length} lezioni (HTTP ${lezioni.stato})`
+      : `HTTP ${lezioni.stato} — ${dettaglio(lezioni.corpo)}`,
+  )
+  if (elenco.length === 0) {
+    console.log('\n  risposta grezza del database per "lessons":')
+    console.log(`  HTTP ${lezioni.stato} · ${JSON.stringify(lezioni.corpo)}`)
+    console.log('  Se dice "permission denied" è un permesso; se è [] la tabella è vuota per te.\n')
+  }
 
-  /* 3. IL FORZIERE: le soluzioni non si leggono nemmeno da loggata */
+  /* 4. IL FORZIERE: le soluzioni non si leggono nemmeno da loggata */
   const forziere = await rest('lesson_secrets?select=*')
   const chiuso = forziere.stato >= 400 || (Array.isArray(forziere.corpo) && forziere.corpo.length === 0)
   esito(chiuso, 'Le soluzioni restano illeggibili anche con una chiave valida', `HTTP ${forziere.stato}`)
 
-  /* 4. Nemmeno una colonna sola */
+  /* 5. Nemmeno una colonna sola */
   const unaColonna = await rest('lesson_secrets?select=risposte_corrette')
   const chiusa = unaColonna.stato >= 400 || (Array.isArray(unaColonna.corpo) && unaColonna.corpo.length === 0)
   esito(chiusa, 'Nemmeno la sola colonna delle risposte giuste', `HTTP ${unaColonna.stato}`)
@@ -176,14 +213,14 @@ async function main() {
     const id = await rest(`lessons?select=id&module_slug=eq.${prima.module_slug}&slug=eq.${prima.slug}`)
     const lessonId = Array.isArray(id.corpo) ? id.corpo[0]?.id : null
 
-    /* 5. Nessuno si regala XP scrivendo nei progressi */
+    /* 6. Nessuno si regala XP scrivendo nei progressi */
     const regalo = await rest('lesson_progress', {
       method: 'POST',
       body: JSON.stringify({ lesson_id: lessonId, xp_assegnati: 9999 }),
     })
     esito(regalo.stato >= 400, 'Scrivere XP a mano nei progressi viene rifiutato', `HTTP ${regalo.stato}`)
 
-    /* 6. Un quiz sbagliato non rivela le risposte giuste */
+    /* 7. Un quiz sbagliato non rivela le risposte giuste */
     if (prima.prova_tipo === 'quiz' && lessonId) {
       const sbagliato = await rpc('verifica_quiz', { p_lesson_id: lessonId, p_risposte: [9, 9, 9, 9, 9] })
       const r = sbagliato.corpo ?? {}
@@ -200,7 +237,7 @@ async function main() {
       }
     }
 
-    /* 7. Il freno ai tentativi a raffica */
+    /* 8. Il freno ai tentativi a raffica */
     if (lessonId) {
       let frenato = false
       for (let i = 0; i < 12 && !frenato; i++) {
@@ -214,11 +251,17 @@ async function main() {
     }
   }
 
-  /* 8. I progressi di un'altra persona non si leggono */
+  /* 9. I progressi di un'altra persona non si leggono */
   const altrui = await rest('lesson_progress?select=user_id,lesson_id')
   const righe = Array.isArray(altrui.corpo) ? altrui.corpo : []
-  const soloMiei = righe.every((r) => r.user_id === sessione.user?.id)
-  esito(soloMiei, 'Nei progressi si vedono solo le proprie righe', `${righe.length} righe`)
+  const soloMiei = Array.isArray(altrui.corpo) && righe.every((r) => r.user_id === sessione.user?.id)
+  esito(
+    soloMiei,
+    'Nei progressi si vedono solo le proprie righe',
+    Array.isArray(altrui.corpo)
+      ? `${righe.length} righe`
+      : `HTTP ${altrui.stato} — ${dettaglio(altrui.corpo)}`,
+  )
 
   /* ---- riepilogo ---- */
   console.log(`\n${passate} prove passate, ${fallite} fallite.\n`)
