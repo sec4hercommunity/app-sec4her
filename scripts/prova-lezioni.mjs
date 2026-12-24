@@ -110,7 +110,13 @@ async function main() {
     )
   }
 
-  console.log(`\nProgetto: ${URL_SUPABASE}\nAccount:  ${EMAIL}\n`)
+  // Della password si stampa solo la LUNGHEZZA, mai il contenuto: serve a capire se
+  // PowerShell l'ha accorciata per strada (con i doppi apici si mangia tutto ciò che inizia
+  // per $, e il risultato è una password più corta di quella che hai scritto).
+  console.log(`\nProgetto: ${URL_SUPABASE}`)
+  console.log(`Account:  ${EMAIL}`)
+  console.log(`Password: ${PASSWORD.length} caratteri${PASSWORD !== PASSWORD.trim() ? ' <-- ATTENZIONE: spazi ai bordi' : ''}`)
+  console.log()
 
   /* 1. Login */
   const accesso = await fetch(`${URL_SUPABASE}/auth/v1/token?grant_type=password`, {
@@ -138,6 +144,12 @@ async function main() {
         '  2. La password è stata mangiata da PowerShell. Con i doppi apici sostituisce tutto',
         "     ciò che inizia per $. Usa gli apici singoli:  $env:SEC4HER_PASSWORD='...'",
         '  3. La password è davvero un’altra: si rimette da /password-dimenticata.',
+        '',
+        'PROVA PRIMA QUESTO, costa dieci secondi e taglia la questione in due:',
+        'esci dal sito e rientra da /accedi scrivendo ESATTAMENTE quell’email e quella password.',
+        '  - se non entra nemmeno lì -> sono le credenziali: si rimettono da /password-dimenticata',
+        '  - se entra                -> le credenziali vanno bene, il problema è come arrivano qui.',
+        '                               Guarda la lunghezza stampata sopra: è quella vera?',
       )
     }
     return ferma(...righe)
