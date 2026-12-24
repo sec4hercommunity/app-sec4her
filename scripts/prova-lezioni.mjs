@@ -1,8 +1,14 @@
 // Prova le difese delle lezioni con un account VERO.
 //
-//   # Windows PowerShell
-//   $env:SEC4HER_EMAIL="tua@email.it"; $env:SEC4HER_PASSWORD="la-tua-password"
-//   node scripts/prova-lezioni.mjs
+//   # Windows PowerShell — apici SINGOLI, non doppi (vedi sotto)
+//   $env:SEC4HER_EMAIL='tua@email.it'
+//   $env:SEC4HER_PASSWORD='la-tua-password'
+//   npm run prova:lezioni
+//
+// QUALE ACCOUNT
+// Quello con cui entri NEL SITO (pagina /registrati). Non quello del pannello Supabase, non
+// quello di GitHub: sono tre account diversi, e l'unico che conosce queste tabelle è quello
+// del sito.
 //
 // PERCHÉ SERVE UN ACCOUNT
 // Senza login si può verificare solo che gli estranei non vedano niente, e quello è già
@@ -38,14 +44,13 @@ const CHIAVE = daEnvLocal('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY')
 const EMAIL = process.env.SEC4HER_EMAIL
 const PASSWORD = process.env.SEC4HER_PASSWORD
 
-if (!URL_SUPABASE || !CHIAVE) {
-  console.error('Mancano NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (.env.local).')
-  process.exit(1)
-}
-if (!EMAIL || !PASSWORD) {
-  console.error('Mancano SEC4HER_EMAIL e SEC4HER_PASSWORD fra le variabili d’ambiente.')
-  console.error('PowerShell:  $env:SEC4HER_EMAIL="tua@email.it"; $env:SEC4HER_PASSWORD="..."')
-  process.exit(1)
+// Si esce sempre così, MAI con process.exit(): su Windows, chiudere il processo mentre una
+// richiesta di rete è ancora aperta fa finire Node dentro un errore suo
+// ("Assertion failed ... src\win\async.c"), che sembra un disastro ed è solo un'uscita
+// fatta male.
+function ferma(...messaggi) {
+  for (const m of messaggi) console.error(m)
+  process.exitCode = 1
 }
 
 /* ---- esito delle prove ---- */
@@ -54,7 +59,7 @@ let passate = 0
 let fallite = 0
 
 function esito(ok, titolo, dettaglio = '') {
-  console.log(`${ok ? '  OK  ' : ' FALLITA '} ${titolo}${dettaglio ? ` — ${dettaglio}` : ''}`)
+  console.log(`${ok ? '  OK   ' : ' FALLITA '} ${titolo}${dettaglio ? ` — ${dettaglio}` : ''}`)
   if (ok) passate++
   else fallite++
 }
@@ -87,6 +92,24 @@ const rpc = (nome, parametri) => rest(`rpc/${nome}`, { method: 'POST', body: JSO
 /* ---- la batteria ---- */
 
 async function main() {
+  if (!URL_SUPABASE || !CHIAVE) {
+    return ferma('Mancano NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (.env.local).')
+  }
+  if (!EMAIL || !PASSWORD) {
+    return ferma(
+      'Mancano SEC4HER_EMAIL e SEC4HER_PASSWORD fra le variabili d’ambiente.',
+      '',
+      'Servono le credenziali con cui entri NEL SITO (pagina /registrati): non quelle del',
+      'pannello Supabase e non quelle di GitHub. Sono tre account diversi.',
+      '',
+      'PowerShell — apici SINGOLI: con i doppi, PowerShell sostituisce tutto ciò che inizia',
+      'per $ e interpreta l’accento grave, quindi una password con quei caratteri arriva storta.',
+      "  $env:SEC4HER_EMAIL='tua@email.it'",
+      "  $env:SEC4HER_PASSWORD='la-tua-password'",
+      '  npm run prova:lezioni',
+    )
+  }
+
   console.log(`\nProgetto: ${URL_SUPABASE}\nAccount:  ${EMAIL}\n`)
 
   /* 1. Login */
@@ -96,18 +119,35 @@ async function main() {
     body: JSON.stringify({ email: EMAIL, password: PASSWORD }),
   })
   const sessione = await accesso.json()
+
   if (!sessione.access_token) {
-    console.error(`Login fallito (${accesso.status}): ${sessione.error_description ?? sessione.msg ?? 'errore'}`)
-    console.error('Se l’account non è confermato, apri prima il link che hai ricevuto per email.')
-    process.exit(1)
+    const codice = sessione.error_code ?? sessione.error ?? ''
+    const righe = [`Login fallito (${accesso.status}): ${sessione.error_description ?? sessione.msg ?? 'errore'}`, '']
+
+    if (codice === 'email_not_confirmed') {
+      righe.push('L’account esiste ma non è confermato: apri prima il link che hai ricevuto per email.')
+    } else {
+      righe.push(
+        'Supabase non dice MAI se è sbagliata l’email o la password: risponde identico nei due',
+        'casi, per non far scoprire a un estraneo quali indirizzi sono iscritti. È la stessa',
+        'regola che seguiamo noi nella pagina di accesso, quindi qui non è un difetto.',
+        'Le tre cause possibili, in ordine di probabilità:',
+        '',
+        '  1. Non è l’account giusto. Servono le credenziali del SITO (/registrati), non quelle',
+        '     del pannello Supabase né quelle di GitHub.',
+        '  2. La password è stata mangiata da PowerShell. Con i doppi apici sostituisce tutto',
+        "     ciò che inizia per $. Usa gli apici singoli:  $env:SEC4HER_PASSWORD='...'",
+        '  3. La password è davvero un’altra: si rimette da /password-dimenticata.',
+      )
+    }
+    return ferma(...righe)
   }
-  token = sessione.access_token
   esito(true, 'Login riuscito')
 
   /* 2. Le lezioni pubblicate si vedono */
   const lezioni = await rest('lessons?select=module_slug,slug,titolo,prova_tipo,ordine&order=module_slug,ordine')
   const elenco = Array.isArray(lezioni.corpo) ? lezioni.corpo : []
-  esito(elenco.length > 0, 'I metadati delle lezioni sono leggibili da chi ha fatto il login', `${elenco.length} lezioni`)
+  esito(elenco.length > 0, 'I metadati delle lezioni si leggono da loggata', `${elenco.length} lezioni`)
 
   /* 3. IL FORZIERE: le soluzioni non si leggono nemmeno da loggata */
   const forziere = await rest('lesson_secrets?select=*')
@@ -119,12 +159,12 @@ async function main() {
   const chiusa = unaColonna.stato >= 400 || (Array.isArray(unaColonna.corpo) && unaColonna.corpo.length === 0)
   esito(chiusa, 'Nemmeno la sola colonna delle risposte giuste', `HTTP ${unaColonna.stato}`)
 
-  /* 5. Nessuno si regala XP scrivendo nei progressi */
   const prima = elenco[0]
   if (prima) {
     const id = await rest(`lessons?select=id&module_slug=eq.${prima.module_slug}&slug=eq.${prima.slug}`)
     const lessonId = Array.isArray(id.corpo) ? id.corpo[0]?.id : null
 
+    /* 5. Nessuno si regala XP scrivendo nei progressi */
     const regalo = await rest('lesson_progress', {
       method: 'POST',
       body: JSON.stringify({ lesson_id: lessonId, xp_assegnati: 9999 }),
@@ -135,45 +175,48 @@ async function main() {
     if (prima.prova_tipo === 'quiz' && lessonId) {
       const sbagliato = await rpc('verifica_quiz', { p_lesson_id: lessonId, p_risposte: [9, 9, 9, 9, 9] })
       const r = sbagliato.corpo ?? {}
-      esito(r.superato === false, 'Un quiz tutto sbagliato non viene superato', `punteggio ${r.punteggio}`)
-      const testo = JSON.stringify(r)
-      esito(
-        !/risposte_corrette|"corrette"/.test(testo),
-        'La risposta del server non contiene le soluzioni',
-        `campi: ${Object.keys(r).join(', ')}`,
-      )
-      esito(Array.isArray(r.esiti), 'Dice QUALI domande sono sbagliate (senza dire la giusta)', `${JSON.stringify(r.esiti)}`)
+      if (r.errore) {
+        esito(false, 'Il quiz risponde', `errore: ${r.errore}`)
+      } else {
+        esito(r.superato === false, 'Un quiz tutto sbagliato non viene superato', `punteggio ${r.punteggio}`)
+        esito(
+          !/risposte_corrette|"corrette"/.test(JSON.stringify(r)),
+          'La risposta del server non contiene le soluzioni',
+          `campi: ${Object.keys(r).join(', ')}`,
+        )
+        esito(Array.isArray(r.esiti), 'Dice QUALI domande sono sbagliate, senza dire la giusta', JSON.stringify(r.esiti))
+      }
     }
 
-    /* 7. Il freno sui tentativi a raffica */
+    /* 7. Il freno ai tentativi a raffica */
     if (lessonId) {
       let frenato = false
       for (let i = 0; i < 12 && !frenato; i++) {
-        const t = await rpc(prima.prova_tipo === 'flag' ? 'verifica_flag' : 'verifica_quiz',
+        const t =
           prima.prova_tipo === 'flag'
-            ? { p_lesson_id: lessonId, p_flag: `prova-${i}` }
-            : { p_lesson_id: lessonId, p_risposte: [9, 9, 9, 9, 9] })
+            ? await rpc('verifica_flag', { p_lesson_id: lessonId, p_flag: `prova-${i}` })
+            : await rpc('verifica_quiz', { p_lesson_id: lessonId, p_risposte: [9, 9, 9, 9, 9] })
         if (t.corpo?.errore === 'troppi_tentativi') frenato = true
       }
       esito(frenato, 'Dopo 10 tentativi in un minuto il server frena', frenato ? '' : 'nessun freno scattato')
     }
   }
 
-  /* 8. I progressi di un’altra persona non si leggono */
+  /* 8. I progressi di un'altra persona non si leggono */
   const altrui = await rest('lesson_progress?select=user_id,lesson_id')
   const righe = Array.isArray(altrui.corpo) ? altrui.corpo : []
   const soloMiei = righe.every((r) => r.user_id === sessione.user?.id)
-  esito(soloMiei, 'Nei progressi si vedono solo le proprie righe', `${righe.length} righe, tutte mie`)
+  esito(soloMiei, 'Nei progressi si vedono solo le proprie righe', `${righe.length} righe`)
 
   /* ---- riepilogo ---- */
   console.log(`\n${passate} prove passate, ${fallite} fallite.\n`)
   if (fallite > 0) {
     console.log('Una prova fallita qui non è un dettaglio: fermati e scrivilo, prima di andare avanti.')
+    process.exitCode = 1
   }
-  process.exit(fallite > 0 ? 1 : 0)
 }
 
-main().catch((e) => {
+await main().catch((e) => {
   console.error(e)
-  process.exit(1)
+  process.exitCode = 1
 })

@@ -17,7 +17,7 @@
 window.PROGETTO = {
   nome: 'Sec4Her',
   slogan: 'HACK THE FUTURE',
-  aggiornato: '2026-12-23',
+  aggiornato: '2026-12-24',
   scadenza: '2026-12-31',
 
   // Il motore: cosa è, in una frase.
@@ -155,7 +155,7 @@ window.PROGETTO = {
         { nome: 'is_admin()', stato: 'fatto', fase: 'B2', nota: 'Pronta ma ancora non usata da nessuna pagina: serve dalla Fase B6. Oggi si diventa admin solo con una riga SQL.' },
         { nome: 'Migrazioni versionate (CLI)', stato: 'fatto', nota: 'Supabase CLI collegata: le migrazioni stanno nel repo e si applicano con un comando, invece del copiaincolla nel pannello. Dal 23/12 vale anche per le IMPOSTAZIONI (supabase/config.jsonc, “config push”): il pannello ha decine di interruttori e nessuna memoria di chi li ha mossi, il file sì. Regola: sempre “config diff” prima di “config push”.' },
         { nome: 'Test RLS con due account', stato: 'manca', nota: 'Le due prove che contano — A non legge il profilo di B, A non riesce a farsi admin — vanno fatte con due account veri. Finora verificato solo da anonima.' },
-        { nome: 'lessons + progressi + XP', stato: 'fatto', fase: 'B3', nota: 'CHIUSA il 23/12, dopo tabelle (13/12) e verifica delle prove (22/12). Caricati 7 moduli e 8 lezioni con 35 risposte di quiz e 1 flag; nel database la flag \u00e8 solo un hash bcrypt. I progressi ora si leggono da lesson_progress (lib/progressi.ts) e non si azzerano pi\u00f9 ricaricando la pagina: era il difetto peggiore possibile per una scuola, perch\u00e9 il percorso \u00e8 tutto il senso del prodotto. Il caricamento non \u00e8 SQL scritto a mano ma generato da \u201cnpm run semina:lezioni\u201d, che legge i file MDX con le stesse funzioni che usa il sito: cos\u00ec la verit\u00e0 resta una sola, i file.' },
+        { nome: 'lessons + progressi + XP', stato: 'fatto', fase: 'B3', nota: 'CHIUSA il 23/12, dopo tabelle (13/12) e verifica delle prove (22/12). Caricati 7 moduli e 8 lezioni con 35 risposte di quiz e 1 flag; nel database la flag \u00e8 solo un hash bcrypt. I progressi si leggono da lesson_progress (lib/progressi.ts). VERIFICATO DAL VIVO il 24/12: quiz superato, F5, e la spunta \u00e8 rimasta con i suoi 50 XP e la lezione successiva sbloccata. Prima di oggi ricaricare la pagina azzerava tutto: per una scuola era il difetto peggiore possibile, perch\u00e9 il percorso \u00e8 tutto il senso del prodotto. Il caricamento non \u00e8 SQL scritto a mano ma generato da \u201cnpm run semina:lezioni\u201d, che legge i file MDX con le stesse funzioni che usa il sito: cos\u00ec la verit\u00e0 resta una sola, i file.' },
         { nome: 'events + iscrizioni', stato: 'corso', fase: 'B4', nota: 'TABELLE FATTE il 13/12: events, event_private, event_registrations, con iscriviti_evento (blocco della riga sull\u2019ultimo posto), annulla_iscrizione, link_call e conteggi_iscrizioni. Resta da collegare l\u2019app e inserire gli eventi veri.' },
         { nome: 'ctfs + gruppi', stato: 'corso', fase: 'B5', nota: 'TABELLE FATTE il 13/12: ctfs, ctf_groups, ctf_group_members con aggiungi_ctf, crea_gruppo, unisciti_gruppo, esci_gruppo. I limiti 5 gruppi / 5 membri / 1 gruppo per CTF ora sono regole del database, non del browser. Resta da collegare l\u2019app.' },
         { nome: 'Collegare l\u2019app alle tabelle', stato: 'corso', fase: 'B3-B5', nota: 'LEZIONI COLLEGATE il 23/12: prove verificate da Postgres e progressi letti da lesson_progress. Eventi e CTF leggono ancora da data/*-mock.ts: \u00e8 quello il lavoro che resta per far sparire i dati finti.' },
