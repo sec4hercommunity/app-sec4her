@@ -3,7 +3,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import Campo from '@/components/Campo'
 import { FORMATI, LIVELLI, PREFISSO_CTFTIME } from '@/config/ctf'
-import { DESCRIZIONE_MAX, validaNuovoCtf, type Ctf, type DatiNuovoCtf, type Formato, type Livello } from '@/lib/ctf'
+import { DESCRIZIONE_MAX, validaNuovoCtf, type DatiNuovoCtf } from '@/lib/ctf'
 import { AreaTesto, Selezione } from './CampiModulo'
 import Modale from './Modale'
 import { PULSANTE_PRIMARIO, PULSANTE_SECONDARIO } from './stili'
@@ -18,7 +18,7 @@ const VUOTO: DatiNuovoCtf = {
   descrizione: '',
 }
 
-type Props = { onChiudi: () => void; onSalva: (dati: Omit<Ctf, 'id'>) => void }
+type Props = { onChiudi: () => void; onSalva: (dati: DatiNuovoCtf) => void }
 
 // Modale "Aggiungi CTF": un'utente inserisce un CTF scelto su CTFtime.
 export default function ModaleAggiungiCtf({ onChiudi, onSalva }: Props) {
@@ -37,14 +37,12 @@ export default function ModaleAggiungiCtf({ onChiudi, onSalva }: Props) {
     setErrori(nuoviErrori)
     if (Object.values(nuoviErrori).some(Boolean)) return
 
+    // I valori partono come sono stati scritti: a ripulirli e a convertire le date e' il
+    // server (app/(riservata)/ctf/azioni.ts), che e' anche l'unico di cui ci si possa fidare.
     onSalva({
+      ...valori,
       nome: valori.nome.trim(),
       linkCtftime: valori.linkCtftime.trim(),
-      // <input type="datetime-local"> dà l'ora locale: la salviamo in formato ISO.
-      inizio: new Date(valori.inizio).toISOString(),
-      fine: new Date(valori.fine).toISOString(),
-      formato: valori.formato as Formato,
-      livello: valori.livello as Livello,
       descrizione: valori.descrizione.trim(),
     })
   }

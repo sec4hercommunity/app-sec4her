@@ -63,8 +63,11 @@ export const CTF_INIZIALI: Ctf[] = [
   },
 ]
 
+// Un membro finto. L'id imita un uuid solo nella forma: non corrisponde a nessun account,
+// quindi se finisse per sbaglio in una query il database lo rifiuterebbe invece di confonderlo
+// con una persona vera.
 function m(nome: string): Membro {
-  return { nome, email: nome.toLowerCase().replace(/\s+/g, '.') + '@esempio.it' }
+  return { nome, id: `finto-${nome.toLowerCase().replace(/\s+/g, '-')}` }
 }
 
 export const GRUPPI_INIZIALI: Gruppo[] = [

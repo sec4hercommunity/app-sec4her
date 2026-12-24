@@ -6,7 +6,7 @@ import { useCtf } from '@/components/ctf/CtfProvider'
 import ModaleAggiungiCtf from '@/components/ctf/ModaleAggiungiCtf'
 import { PULSANTE_PRIMARIO } from '@/components/ctf/stili'
 import { useOra } from '@/components/ctf/useOra'
-import { statoCtf, type Ctf, type StatoCtf } from '@/lib/ctf'
+import { statoCtf, type DatiNuovoCtf, type StatoCtf } from '@/lib/ctf'
 
 type Filtro = 'tutti' | StatoCtf
 
@@ -38,12 +38,13 @@ export default function PaginaCtf() {
       return a.stato === 'concluso' ? inizioB - inizioA : inizioA - inizioB
     })
 
-  function salva(dati: Omit<Ctf, 'id'>) {
-    const nuovo = aggiungiCtf(dati)
+  async function salva(dati: DatiNuovoCtf) {
+    setModaleAperta(false)
+    const nuovo = await aggiungiCtf(dati)
+    if (!nuovo) return // il server ha rifiutato: l'errore lo mostra la pagina
     setUltimoAggiunto(nuovo.id)
     // Mostra tutti i CTF, così la nuova card si vede subito qualunque sia il filtro.
     setFiltro('tutti')
-    setModaleAperta(false)
   }
 
   return (

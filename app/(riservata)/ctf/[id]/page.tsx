@@ -46,7 +46,7 @@ export default function DettaglioCtf() {
   const stato = statoCtf(evento, ora)
   const concluso = stato === 'concluso'
   const gruppiCtf = gruppi.filter((g) => g.ctfId === evento.id)
-  const mioGruppo = gruppoDellUtente(gruppi, evento.id, utenteAttuale?.email)
+  const mioGruppo = gruppoDellUtente(gruppi, evento.id, utenteAttuale?.id)
   const limiteRaggiunto = gruppiCtf.length >= MAX_GRUPPI_PER_CTF
 
   function crea(nome: string, nota: string) {
@@ -116,7 +116,7 @@ export default function DettaglioCtf() {
             <CardGruppo
               key={g.id}
               gruppo={g}
-              emailUtente={utenteAttuale?.email}
+              idUtente={utenteAttuale?.id}
               inAltroGruppo={Boolean(mioGruppo && mioGruppo.id !== g.id)}
               concluso={concluso}
               onUnisciti={() => unisciti(g.id)}

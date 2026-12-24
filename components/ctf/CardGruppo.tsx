@@ -5,9 +5,9 @@ import { CARD, PULSANTE_PRIMARIO } from './stili'
 // Colori degli avatar, scelti sempre uguali per la stessa persona.
 const COLORI_AVATAR = ['bg-brand', 'bg-crimson', 'bg-hack']
 
-function coloreAvatar(email: string) {
+function coloreAvatar(chiave: string) {
   let somma = 0
-  for (const c of email) somma = (somma + c.charCodeAt(0)) % 997
+  for (const c of chiave) somma = (somma + c.charCodeAt(0)) % 997
   return COLORI_AVATAR[somma % COLORI_AVATAR.length]
 }
 
@@ -15,7 +15,7 @@ function Avatar({ membro, sonoIo }: { membro: Membro; sonoIo: boolean }) {
   return (
     <li
       title={sonoIo ? `${membro.nome} (tu)` : membro.nome}
-      className={`flex h-10 w-10 items-center justify-center rounded-full font-mono text-xs font-bold text-white ${coloreAvatar(membro.email)} ${
+      className={`flex h-10 w-10 items-center justify-center rounded-full font-mono text-xs font-bold text-white ${coloreAvatar(membro.id)} ${
         sonoIo ? 'ring-2 ring-text ring-offset-2 ring-offset-ink' : ''
       }`}
     >
@@ -27,7 +27,7 @@ function Avatar({ membro, sonoIo }: { membro: Membro; sonoIo: boolean }) {
 
 type Props = {
   gruppo: Gruppo
-  emailUtente: string | undefined
+  idUtente: string | undefined
   // L'utente è già in un altro gruppo di questo CTF.
   inAltroGruppo: boolean
   concluso: boolean
@@ -35,8 +35,8 @@ type Props = {
   onEsci: () => void
 }
 
-export default function CardGruppo({ gruppo, emailUtente, inAltroGruppo, concluso, onUnisciti, onEsci }: Props) {
-  const mio = gruppo.membri.some((m) => m.email === emailUtente)
+export default function CardGruppo({ gruppo, idUtente, inAltroGruppo, concluso, onUnisciti, onEsci }: Props) {
+  const mio = gruppo.membri.some((m) => m.id === idUtente)
   const completo = gruppo.membri.length >= MAX_MEMBRI_PER_GRUPPO
   const postiLiberi = Math.max(0, MAX_MEMBRI_PER_GRUPPO - gruppo.membri.length)
 
@@ -86,7 +86,7 @@ export default function CardGruppo({ gruppo, emailUtente, inAltroGruppo, conclus
       <div className="mt-auto space-y-2">
         <ul className="flex flex-wrap gap-2" aria-label="Membri del gruppo">
           {gruppo.membri.map((m) => (
-            <Avatar key={m.email} membro={m} sonoIo={m.email === emailUtente} />
+            <Avatar key={m.id} membro={m} sonoIo={m.id === idUtente} />
           ))}
           {Array.from({ length: postiLiberi }, (_, i) => (
             <li key={`libero-${i}`} className="h-10 w-10 rounded-full border-2 border-dashed border-white/25" aria-hidden="true" />

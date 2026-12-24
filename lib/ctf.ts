@@ -16,7 +16,9 @@ export type Ctf = {
   descrizione: string
 }
 
-export type Membro = { email: string; nome: string }
+// Un membro di un gruppo. L'identità è l'ID dell'account: l'email delle altre non arriva mai
+// nel browser, perché la vista ctf_membri non la espone (migrazione del 25/12).
+export type Membro = { id: string; nome: string }
 
 export type Gruppo = {
   id: string
