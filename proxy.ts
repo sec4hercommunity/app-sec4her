@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { vetrinaAttiva } from '@/config/vetrina'
+import { csp, INTESTAZIONI_SICUREZZA } from '@/lib/intestazioni'
 import { configSupabase, MESSAGGIO_CONFIG_MANCANTE } from '@/lib/supabase/config'
 import { aggiornaSessione, redirectConCookie } from '@/lib/supabase/proxy'
 
@@ -24,28 +25,59 @@ function inizia(percorso: string, elenco: string[]) {
   return elenco.some((p) => percorso === p || percorso.startsWith(`${p}/`))
 }
 
+// Aggiunge a una risposta le intestazioni di sicurezza (lib/intestazioni.ts).
+//
+// Il nonce c'è solo per le pagine generate a ogni richiesta. Le pagine pubbliche (landing,
+// accedi, registrati, privacy) sono file già pronti, uguali per tutte: un nonce diverso a ogni
+// richiesta le costringerebbe a essere ricostruite ogni volta, e si pagherebbe la lentezza
+// proprio sulla pagina che vedono le persone che ancora non ci conoscono. Lì non c'è nessun
+// contenuto scritto da utenti, quindi non c'è niente da iniettare: il rischio che la CSP con
+// nonce eviterebbe non esiste su quelle pagine.
+function conSicurezza(risposta: NextResponse, regole: string): NextResponse {
+  risposta.headers.set('Content-Security-Policy', regole)
+  for (const { key, value } of INTESTAZIONI_SICUREZZA) risposta.headers.set(key, value)
+  return risposta
+}
+
 export async function proxy(richiesta: NextRequest) {
   // Senza configurazione di Supabase: in sviluppo si lascia passare tutto per poter guardare la grafica
   // (modalità vetrina, config/vetrina.ts); in produzione ci si blocca, invece di aprire le pagine riservate.
+  const { pathname, search } = richiesta.nextUrl
+  // Il nonce serve solo dove la pagina viene costruita su misura per chi la chiede.
+  const nonce = inizia(pathname, PUBBLICHE) ? null : crypto.randomUUID().replace(/-/g, '')
+  const regole = csp(nonce)
+
   if (!configSupabase()) {
-    if (vetrinaAttiva(false)) return NextResponse.next({ request: richiesta })
-    return new NextResponse(MESSAGGIO_CONFIG_MANCANTE, { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } })
+    if (vetrinaAttiva(false)) {
+      // Anche qui il nonce deve viaggiare sulla richiesta, altrimenti in modalità vetrina la
+      // CSP bloccherebbe gli script di Next e sembrerebbe un guasto del sito.
+      const intestazioni = new Headers(richiesta.headers)
+      if (nonce) intestazioni.set('Content-Security-Policy', regole)
+      return conSicurezza(NextResponse.next({ request: { headers: intestazioni } }), regole)
+    }
+    return conSicurezza(
+      new NextResponse(MESSAGGIO_CONFIG_MANCANTE, {
+        status: 503,
+        headers: { 'content-type': 'text/plain; charset=utf-8' },
+      }),
+      regole,
+    )
   }
 
-  const { risposta, idUtente } = await aggiornaSessione(richiesta)
-  const { pathname, search } = richiesta.nextUrl
+  // Il nonce viaggia anche sulla richiesta: è di lì che Next lo legge per i propri script.
+  const { risposta, idUtente } = await aggiornaSessione(richiesta, nonce ? regole : null)
 
   if (!idUtente && !inizia(pathname, PUBBLICHE)) {
     const url = new URL('/accedi', richiesta.url)
     if (pathname !== '/') url.searchParams.set('da', pathname + search)
-    return redirectConCookie(risposta, url)
+    return conSicurezza(redirectConCookie(risposta, url), regole)
   }
 
   if (idUtente && inizia(pathname, SOLO_OSPITI)) {
-    return redirectConCookie(risposta, new URL('/home', richiesta.url))
+    return conSicurezza(redirectConCookie(risposta, new URL('/home', richiesta.url)), regole)
   }
 
-  return risposta
+  return conSicurezza(risposta, regole)
 }
 
 export const config = {
