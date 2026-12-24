@@ -160,6 +160,12 @@ async function main() {
     }
     return ferma(...righe)
   }
+  // LA RIGA CHE MANCAVA: senza questa, "token" resta null, l'intestazione Authorization non
+  // parte e ogni richiesta arriva al database come ANONIMA. Il guaio e' che la prova continua
+  // lo stesso e dichiara "le soluzioni sono protette": vero, ma non significa niente, perche'
+  // non erano protette da chi ha fatto il login - erano protette da uno sconosciuto.
+  token = sessione.access_token
+
   // Il ruolo con cui il database ci vede sta scritto nel token. Leggerlo costa niente ed
   // evita di indovinare: con "anon" invece di "authenticated" non si vedrebbe quasi niente,
   // e sembrerebbe un problema di permessi quando invece è un problema di sessione.
@@ -170,6 +176,19 @@ async function main() {
     /* token in un formato che non conosciamo: non è un motivo per fermarsi */
   }
   esito(ruolo === 'authenticated', 'Login riuscito', `il database ti vede come "${ruolo}"`)
+
+  // Qui ci si ferma, invece di andare avanti. Una batteria che gira senza sessione passa
+  // quasi tutte le prove - nessuno vede niente, perche' nessuno e' entrato - e consegna un
+  // esito rassicurante che non ha verificato nulla. Un controllo di sicurezza che si
+  // autoassolve e' peggio che non averlo.
+  if (ruolo !== 'authenticated') {
+    return ferma(
+      '',
+      `Il database ti vede come "${ruolo}", non come "authenticated".`,
+      'Tutte le prove che seguono direbbero "protetto" semplicemente perche\u2019 nessuno e\u2019 entrato:',
+      'non proverebbero niente, quindi la batteria si ferma qui.',
+    )
+  }
 
   /* 2. I moduli: la mappa del percorso è pubblica apposta.
         Serve da pietra di paragone: se questa riesce e le lezioni no, il problema non è la
