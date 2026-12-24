@@ -43,7 +43,14 @@ export default function LezioniProvider({
   children: ReactNode
 }) {
   const [completate, setCompletate] = useState<ReadonlySet<string>>(() => new Set(completateIniziali))
-  const { iscrizioni, iscritteTotali, iscriviti, annullaIscrizione } = useEventi(SESSIONI_LIVE)
+  // Le sessioni live non sono ancora nel database (tabella events, tipo "sessione_live"):
+  // restano dati finti, quindi "finti: true" e le iscrizioni restano nella memoria del browser.
+  // Quando ci saranno, qui arriveranno dal server come gli eventi.
+  const { iscrizioni, iscritteTotali, iscriviti, annullaIscrizione } = useEventi({
+    eventi: SESSIONI_LIVE,
+    iscrizioni: {},
+    finti: true,
+  })
 
   // Modalità anteprima (SOLO sviluppo). All'inizio conta solo il flag in config (così server e client combaciano);
   // dopo il montaggio si aggiunge il parametro ?anteprima=1 dell'URL, letto nel browser.
