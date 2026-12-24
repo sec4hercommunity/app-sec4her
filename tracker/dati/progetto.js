@@ -245,12 +245,12 @@ window.PROGETTO = {
         { nome: 'About us', stato: 'fatto', nota: 'Profili del team con ritratti e biografia.' },
         { nome: 'Lezioni', stato: 'corso', nota: 'Grafica finita. Progressi, XP e sblocchi vivono nel browser: spariscono cambiando dispositivo.' },
         { nome: 'Note (costellazione 3D)', stato: 'corso', nota: 'Grafica finita, con ricerca e filtri. Tre aree su cinque sono vuote.' },
-        { nome: 'CTF Groups', stato: 'corso', nota: 'Solo grafica, dati finti in data/ctf-mock.ts.' },
-        { nome: 'Eventi', stato: 'corso', nota: 'Solo grafica, dati finti. Le iscrizioni non si salvano.' },
+        { nome: 'CTF Groups', stato: 'fatto', nota: 'CHIUSA il 25/12. Gruppi, limiti e iscrizioni nel database; le email delle altre non arrivano pi\u00f9 nel browser.' },
+        { nome: 'Eventi', stato: 'fatto', nota: 'CHIUSA il 25/12. Legge dal database, le iscrizioni si salvano e gli eventi veri si creano da /admin.' },
         { nome: 'Meeting', stato: 'corso', nota: 'Solo grafica. Le prenotazioni vere andranno su Cal.com.' },
         { nome: 'Il mio profilo', stato: 'fatto', nota: 'Collegata al database vero.' },
         { nome: 'Landing pubblica', stato: 'fatto', fase: 'Fase 1', nota: 'Decisa e fatta il 22/12: la vetrina si vede prima di chiedere le credenziali. Chi è già entrata non la rivede, proxy.ts la manda alla sua home.' },
-        { nome: 'Pagina admin', stato: 'manca', fase: 'B6', nota: 'Rimandata a gennaio.' },
+        { nome: 'Pagina admin', stato: 'corso', fase: 'B6', nota: 'APERTA il 25/12: /admin pubblica e toglie EVENTI senza passare dal pannello di Supabase. Visibile solo a chi ha ruolo=admin, ma non \u00e8 il men\u00f9 a proteggerla: verificaAdmin() blocca sul server, e anche se qualcuno arrivasse lo stesso le policy RLS di events pretendono is_admin() per scrivere. Il link della call si scrive qui e finisce in event_private, cio\u00e8 lo vedranno solo le iscritte. Mancano ancora: sessioni live, moduli e lezioni (quelli si caricano con npm run semina:lezioni), e i CTF, che per scelta pu\u00f2 aggiungerli qualunque socia.' },
       ],
     },
 
@@ -314,17 +314,17 @@ window.PROGETTO = {
       voci: [
         { nome: 'B3: progressi, XP e sblocchi dal database', stato: 'fatto' },
         { nome: 'Caricare moduli e lezioni veri (via i dati finti)', stato: 'manca' },
-        { nome: 'B4: eventi e iscrizioni collegati', stato: 'corso' },
-        { nome: 'B5: CTF e gruppi collegati', stato: 'corso' },
+        { nome: 'B4: eventi e iscrizioni collegati', stato: 'fatto' },
+        { nome: 'B5: CTF e gruppi collegati', stato: 'fatto' },
       ],
     },
     {
       periodo: '28 → 31 dicembre',
       titolo: 'Legge, difesa, collaudo',
       voci: [
-        { nome: 'Cancellazione account (GDPR art. 17)', stato: 'manca' },
-        { nome: 'Pagina privacy e consenso (GDPR art. 13)', stato: 'manca' },
-        { nome: 'Header di sicurezza e limiti di frequenza', stato: 'manca' },
+        { nome: 'Cancellazione account (GDPR art. 17)', stato: 'fatto' },
+        { nome: 'Pagina privacy e consenso (GDPR art. 13)', stato: 'fatto' },
+        { nome: 'Header di sicurezza e limiti di frequenza', stato: 'corso', nota: 'Header fatti il 25/12. Il freno sui tentativi c\u2019\u00e8 solo sui quiz (10 al minuto, nel database): manca sul login.' },
         { nome: 'Servizio email vero (Resend)', stato: 'manca' },
         { nome: 'Pentest interno con docs/TEST-CHECKLIST.md', stato: 'manca' },
       ],
@@ -333,7 +333,7 @@ window.PROGETTO = {
       periodo: '1 → 6 gennaio',
       titolo: 'Pannello e rifinitura',
       voci: [
-        { nome: 'B6: pannello admin, per caricare senza SQL', stato: 'manca' },
+        { nome: 'B6: pannello admin, per caricare senza SQL', stato: 'corso', nota: 'Eventi fatti il 25/12, in anticipo: senza, gli eventi veri si inserivano solo dal pannello di Supabase.' },
         { nome: 'Rifinitura frontend, responsive da telefono', stato: 'manca' },
         { nome: 'I 7 link veri in config/links.ts', stato: 'manca' },
       ],
@@ -362,15 +362,15 @@ window.PROGETTO = {
      PROSSIMO PASSO — cosa fare adesso, se apri questa pagina e non ricordi.
      -------------------------------------------------------------------------- */
   prossimo: {
-    titolo: 'Provare le lezioni con un account vero, poi la pull request',
+    titolo: 'La pull request \u2014 \u00e8 lei il vero blocco, tutto il resto aspetta',
     passi: [
-      'DA FARE TU, 5 minuti: provare il percorso da loggata. Fai il quiz della prima lezione, RICARICA la pagina e controlla che la spunta sia ancora l\u00ec. Prima di oggi spariva.',
-      'DA FARE TU: lanciare \u201cnpm run prova:lezioni\u201d con il tuo account (email e password come variabili d\u2019ambiente, non in un file). Fa le prove che senza una sessione vera nessuno pu\u00f2 fare: che le soluzioni non si leggano nemmeno con una chiave valida, che non ci si possano regalare XP scrivendo nei progressi, e che dopo 10 tentativi il server freni.',
-      'DA FARE TU, 2 minuti: farti admin. Table Editor \u2192 profiles \u2192 la tua riga \u2192 ruolo da \u201cmember\u201d ad \u201cadmin\u201d. Nessuna pu\u00f2 promuoversi da sola: \u00e8 voluto, ed \u00e8 per questo che la prima admin va messa a mano.',
-      'DA FARE INSIEME, \u00e8 il vero blocco: pull request backend-auth \u2192 main. Oggi main ha 1 commit e backend-auth ne ha oltre 50: pubblicare adesso metterebbe online la versione vuota. Nessun altro passo della pubblicazione serve finch\u00e9 questo non \u00e8 fatto.',
-      'Sviluppo, prossimo pezzo: collegare eventi e CTF alle tabelle, come appena fatto con le lezioni. Sono gli ultimi due posti dove l\u2019app legge dati finti.',
+      'DA FARE INSIEME, \u00e8 IL BLOCCO: pull request backend-auth \u2192 main. Oggi main ha 1 commit e backend-auth ne ha oltre 60: pubblicare adesso metterebbe online la versione vuota. Il testo gi\u00e0 scritto sta in docs/PR-backend-auth.md, basta incollarlo.',
+      'DA FARE TU, 2 minuti, e serve PRIMA di poter usare /admin: farti admin. Table Editor \u2192 profiles \u2192 la tua riga \u2192 ruolo da \u201cmember\u201d ad \u201cadmin\u201d. Nessuna pu\u00f2 promuoversi da sola: \u00e8 voluto, ed \u00e8 per questo che la prima admin va messa a mano.',
+      'DA FARE TU, appena sei admin: creare il primo evento vero da /admin (men\u00f9 \u2192 \u201c\u2605 Area admin\u201d). Finch\u00e9 la tabella events \u00e8 vuota, la pagina Eventi in sviluppo mostra i dati finti con un avviso giallo \u2014 e in produzione mostrerebbe una pagina vuota.',
+      'DA FARE TU, con un account di prova e NON col tuo: provare la cancellazione account. Non si torna indietro, quindi va provata una volta sola e su un account che non ti serve.',
+      'DA FARE TU: i tre SOSTITUISCI della pagina /privacy (titolare del trattamento, indirizzo, data) e i 7 link veri in config/links.ts. Sono segnaposto gialli: si vedono a occhio.',
+      'Sviluppo, prossimo pezzo: le sessioni live nel database (oggi sono gli ultimi dati finti rimasti, in data/lezioni-mock.ts) e un freno sui tentativi di login.',
       'Appena il sito \u00e8 su Vercel: aggiungere l\u2019indirizzo vero nei Redirect URL (una riga in supabase/config.jsonc + config push).',
-      'Sempre in sospeso, e sono obblighi di legge: cancellazione account (GDPR art. 17) e pagina privacy (art. 13).',
     ],
   },
 }

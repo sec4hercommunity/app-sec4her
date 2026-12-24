@@ -3,10 +3,14 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { esci } from '@/auth/azioni'
+import { useUtente } from '@/auth/contesto'
 import { VOCI_MENU } from '@/config/sito'
 import Logo from './Logo'
 
 export default function Header() {
+  // Il ruolo arriva dal server (tabella profiles, lib/dal.ts): qui serve SOLO a mostrare la voce.
+  // Chi se la aggiungesse a mano nel browser troverebbe comunque verificaAdmin() all'arrivo.
+  const utente = useUtente()
   const [aperto, setAperto] = useState(false)
   const contenitore = useRef<HTMLDivElement>(null)
 
@@ -68,6 +72,15 @@ export default function Header() {
                 ))}
               </ul>
               <div className="border-t border-white/10 p-2">
+                {utente.ruolo === 'admin' && (
+                  <Link
+                    href="/admin"
+                    onClick={() => setAperto(false)}
+                    className="block rounded-lg px-3 py-2.5 font-mono text-sm font-bold text-hack transition hover:bg-hack/15 hover:text-white"
+                  >
+                    ★ Area admin
+                  </Link>
+                )}
                 {/* Il mio profilo: nome e cognome dalla tabella profiles (fase B2) */}
                 <Link
                   href="/profilo"

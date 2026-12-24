@@ -95,3 +95,72 @@ export function validaIscrizione(d: Iscrizione): Partial<Record<keyof Iscrizione
   else if (d.cognome.trim().length < 2) errori.cognome = 'Il cognome deve contenere almeno 2 caratteri.'
   return errori
 }
+
+// ---- Creazione di un evento (area admin) ----
+
+export type DatiNuovoEvento = {
+  titolo: string
+  tema: string
+  inizio: string // valore di <input type="datetime-local">
+  durataMinuti: string
+  modalita: string
+  piattaforma: string
+  linkCall: string
+  luogo: string
+  postiTotali: string
+  descrizione: string
+  cosaPortare: string // una cosa per riga
+  inEvidenza: boolean
+}
+
+export const DESCRIZIONE_EVENTO_MAX = 2000
+
+// Le stesse regole che il database fa rispettare con i suoi vincoli, scritte una volta sola e
+// usate sia dal modulo sia dalla Server Action. Il database resta l'ultima parola: questo serve
+// a dare messaggi in italiano invece di errori di Postgres.
+export function validaNuovoEvento(d: DatiNuovoEvento): Partial<Record<keyof DatiNuovoEvento, string>> {
+  const e: Partial<Record<keyof DatiNuovoEvento, string>> = {}
+
+  const titolo = d.titolo.trim()
+  if (!titolo) e.titolo = 'Inserisci il titolo.'
+  else if (titolo.length < 2 || titolo.length > 140) e.titolo = 'Il titolo deve avere fra 2 e 140 caratteri.'
+
+  if (!(d.tema in TEMI)) e.tema = 'Scegli il tema.'
+
+  if (!d.inizio) e.inizio = 'Inserisci data e ora di inizio.'
+  else if (Number.isNaN(Date.parse(d.inizio))) e.inizio = 'Data non valida.'
+
+  const durata = Number(d.durataMinuti)
+  if (!Number.isInteger(durata) || durata < 5 || durata > 1440) e.durataMinuti = 'La durata va da 5 a 1440 minuti.'
+
+  if (d.modalita === 'online') {
+    if (!(d.piattaforma in PIATTAFORME)) e.piattaforma = 'Scegli la piattaforma.'
+    // Il link della call non è obbligatorio subito: spesso si crea la call dopo. Se c'è, dev'essere un link.
+    if (d.linkCall.trim() && !/^https:\/\/\S+$/.test(d.linkCall.trim())) e.linkCall = 'Il link deve iniziare con https://'
+  } else if (d.modalita === 'presenza') {
+    if (!d.luogo.trim()) e.luogo = 'Per un evento in presenza serve il luogo.'
+  } else {
+    e.modalita = 'Scegli la modalità.'
+  }
+
+  if (d.postiTotali.trim()) {
+    const posti = Number(d.postiTotali)
+    if (!Number.isInteger(posti) || posti < 1) e.postiTotali = 'I posti devono essere un numero maggiore di zero.'
+  }
+
+  if (d.descrizione.trim().length > DESCRIZIONE_EVENTO_MAX)
+    e.descrizione = `La descrizione può avere al massimo ${DESCRIZIONE_EVENTO_MAX} caratteri.`
+
+  return e
+}
+
+// "una cosa per riga" → elenco pulito, senza righe vuote e senza doppioni.
+export function righeInElenco(testo: string, massimo = 20): string[] {
+  const viste = new Set<string>()
+  for (const riga of testo.split('\n')) {
+    const pulita = riga.trim().slice(0, 120)
+    if (pulita) viste.add(pulita)
+    if (viste.size >= massimo) break
+  }
+  return [...viste]
+}
