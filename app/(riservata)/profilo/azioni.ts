@@ -9,6 +9,7 @@
 //      dal ruolo "authenticated", quindi nemmeno un bug di questo file potrebbe regalare privilegi.
 
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { vetrinaAttiva } from '@/config/vetrina'
 import { verificaProfilo } from '@/lib/dal'
 import { configSupabase } from '@/lib/supabase/config'
@@ -52,4 +53,43 @@ export async function aggiornaProfilo(_prima: StatoProfilo, dati: FormData): Pro
   // Il nome compare nell'header e nei moduli: si ricaricano le pagine riservate.
   revalidatePath('/', 'layout')
   return { fatto: true }
+}
+
+/* -------------------------------------------------------------------------- */
+/* CANCELLAZIONE DELL'ACCOUNT — GDPR art. 17                                   */
+/* -------------------------------------------------------------------------- */
+
+// Chi si iscrive ha il diritto di andarsene e di portarsi via i propri dati. Non è una
+// cortesia: è il Regolamento europeo, e un sito che raccoglie nome, cognome ed email senza
+// questo bottone non è in regola. Per noi sarebbe anche la contraddizione più facile da notare.
+//
+// Si chiede la PASSWORD, non una spunta. Un computer lasciato aperto e una persona di passaggio
+// bastano a cancellare un account altrui: la password è la sola prova che a chiedere sia
+// davvero la proprietaria. È la stessa ragione per cui i cambi importanti la richiedono sempre.
+export async function cancellaAccount(_prima: StatoProfilo, dati: FormData): Promise<StatoProfilo> {
+  if (vetrinaAttiva(Boolean(configSupabase()))) {
+    return { messaggio: 'Modalità vetrina: senza Supabase non esistono account da cancellare.' }
+  }
+
+  const utente = await verificaProfilo()
+  const password = campo(dati, 'password')
+  if (!password) return { errori: { password: 'Inserisci la password per confermare.' } }
+
+  const supabase = await creaClientServer()
+
+  // Si riverifica la password prima di fare una cosa irreversibile. Il messaggio d'errore non
+  // dice nient'altro: anche qui non si rivela niente a chi sta provando a indovinare.
+  const { error: erroreAccesso } = await supabase.auth.signInWithPassword({ email: utente.email, password })
+  if (erroreAccesso) return { errori: { password: 'Password non corretta.' } }
+
+  const { data, error } = await supabase.rpc('cancella_il_mio_account')
+  const esito = (data ?? {}) as Record<string, unknown>
+  if (error || esito.errore) {
+    return { messaggio: 'Non è stato possibile cancellare l’account. Riprova, o scrivici.' }
+  }
+
+  // L'account non esiste più: il cookie rimasto nel browser non vale niente, ma si toglie
+  // lo stesso invece di lasciarlo scadere da solo.
+  await supabase.auth.signOut()
+  redirect('/?addio=1')
 }

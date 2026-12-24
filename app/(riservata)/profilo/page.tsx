@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { verificaProfilo } from '@/lib/dal'
+import CancellaAccount from './CancellaAccount'
 import ModuloProfilo from './ModuloProfilo'
 
 export const metadata: Metadata = { title: 'Il mio profilo · Sec4Her' }
@@ -45,6 +46,11 @@ export default async function PaginaProfilo() {
       <p className="mt-6 text-sm text-text/50">
         Per cambiare la password esci e usa “Password dimenticata”.
       </p>
+
+      {/* GDPR art. 17. Sta in fondo, non nascosto: andarsene dev'essere facile quanto iscriversi. */}
+      <div className="mt-12 border-t border-white/10 pt-8">
+        <CancellaAccount />
+      </div>
     </div>
   )
 }

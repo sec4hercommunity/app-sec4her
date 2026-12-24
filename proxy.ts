@@ -12,7 +12,7 @@ import { aggiornaSessione, redirectConCookie } from '@/lib/supabase/proxy'
 // Pagine aperte a tutte (senza login). '/' è la landing: è la porta d'ingresso del sito,
 // e deve potersi mandare a chiunque. Attenzione: qui '/' vale solo per la radice esatta,
 // non per tutto il sito — vedi inizia().
-const PUBBLICHE = ['/', '/accedi', '/registrati', '/password-dimenticata', '/auth']
+const PUBBLICHE = ['/', '/accedi', '/registrati', '/password-dimenticata', '/auth', '/privacy']
 // Pagine solo per chi NON è loggata (le altre vengono mandate alla Home).
 // La landing è fra queste: chi è già entrata ha una sua home, non deve rileggere la vetrina.
 const SOLO_OSPITI = ['/', '/accedi', '/registrati', '/password-dimenticata']

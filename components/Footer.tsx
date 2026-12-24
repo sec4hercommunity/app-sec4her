@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Fragment, type ReactNode } from 'react'
 import { CONTATTI, type Contatto } from '@/config/sito'
 import IconaDiscord from './IconaDiscord'
@@ -54,7 +55,12 @@ export default function Footer() {
 
       <p className="mt-3 font-mono text-xs font-bold tracking-[0.3em] text-hack">&gt; HACK THE FUTURE_</p>
 
-      <p className="mt-2 text-xs text-text/60">© 2026 Sec4Her</p>
+      <p className="mt-2 text-xs text-text/60">
+        © 2026 Sec4Her ·{' '}
+        <Link href="/privacy" className="text-text/60 underline underline-offset-4 transition hover:text-text">
+          Privacy
+        </Link>
+      </p>
     </footer>
   )
 }

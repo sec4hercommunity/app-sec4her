@@ -102,6 +102,16 @@ export default function Registrati() {
           onChange={aggiorna}
           errore={errore('conferma')}
         />
+        {/* GDPR art. 13: chi si iscrive deve poter sapere PRIMA che fine fanno i suoi dati.
+            Messo sopra il pulsante, non in fondo alla pagina: dopo è troppo tardi. */}
+        <p className="text-sm text-text/60">
+          Creando l’account accetti la nostra{' '}
+          <Link href="/privacy" className="font-bold text-brand hover:underline">
+            informativa privacy
+          </Link>
+          : raccogliamo nome, cognome ed email, e puoi cancellare tutto quando vuoi.
+        </p>
+
         <Pulsante disabled={inCorso}>{inCorso ? 'Creazione in corso…' : 'Crea account'}</Pulsante>
       </form>
 
