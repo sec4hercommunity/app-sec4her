@@ -302,7 +302,42 @@ atteso e spunta la casella (`[ ]` → `[x]`). Se qualcosa non va, scrivilo nella
 
 ---
 
-## 9. Pulizia prima di aprire al pubblico
+## 9. Il mio profilo (`/profilo`)
+
+- [ ] **Nome e cognome** — Cambiali e salva. → Compaiono subito nel modulo di iscrizione a un evento.
+- [ ] **Cambio email, password sbagliata** — “Cambia indirizzo email” → indirizzo nuovo + una password
+      a caso. → “Password non corretta”, e **nessuna email parte**.
+- [ ] **Cambio email, stesso indirizzo** — Scrivi quello che usi già. → “È già il tuo indirizzo attuale.”
+- [ ] **Cambio email, davvero** — Usa un secondo indirizzo che controlli. → Arrivano **due** email, una
+      per indirizzo. Clicca **solo quella vecchia** e prova a entrare col nuovo indirizzo: **non deve
+      funzionare**. Poi clicca anche l’altra. → Da quel momento si entra col nuovo e **non** col vecchio.
+- [ ] **Cancellazione account** — ⚠️ con un account di prova, **mai col tuo**: non si torna indietro.
+      Serve la password; dopo, l’account non esiste più e `/home` manda ad `/accedi`.
+
+---
+
+## 10. Area admin (`/admin`)
+
+Serve un account con `ruolo = 'admin'` in `profiles`. Con un account normale la pagina non si apre:
+è il controllo che conta, gli altri sono comodità.
+
+- [ ] **Senza essere admin** — Da un account normale apri `/admin` scrivendolo nella barra degli
+      indirizzi (nel menu la voce non c’è). → Vieni mandata su **`/home`**, non vedi niente.
+- [ ] **Nuovo evento** — Crea un evento online fra qualche giorno, con 2 posti e **senza** link della
+      call. → Compare in `/eventi` e l’avviso giallo “eventi finti” sparisce.
+- [ ] **Il link si aggiunge dopo** — “Correggi” sull’evento appena creato, metti il link, salva. →
+      Da un **altro** account, non iscritto, il link non si vede né in pagina né nel sorgente; dopo
+      l’iscrizione compare.
+- [ ] **Correggere non cancella le iscrizioni** — Iscriviti da un altro account, poi da admin cambia
+      l’orario e salva. → Quell’account risulta **ancora iscritto**.
+- [ ] **Sessione live** — Crea una sessione live su un modulo. → Compare in cima al percorso di quel
+      modulo e nelle sue lezioni, e l’avviso “sessioni live finte” sparisce.
+- [ ] **Eliminare** — Elimina l’evento di prova: serve il **secondo** clic di conferma. → Sparisce da
+      `/eventi` insieme alle sue iscrizioni.
+
+---
+
+## 11. Pulizia prima di aprire al pubblico
 
 Non c’è un ambiente di test separato: il progetto Supabase su cui sviluppiamo è lo stesso
 che servirà il sito pubblico. Comodo (un database solo, una serie di chiavi sola), ma vuol
@@ -323,7 +358,7 @@ dire che tutto quello che proviamo oggi resta dentro. **Da fare prima del lancio
 
 ---
 
-## 10. Controlli finali (per chi sviluppa)
+## 12. Controlli finali (per chi sviluppa)
 
 - [ ] `npx tsc --noEmit` → nessun errore.
 - [ ] `npm run lint` → nessun avviso.

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { verificaProfilo } from '@/lib/dal'
+import CambiaEmail from './CambiaEmail'
 import CancellaAccount from './CancellaAccount'
 import ModuloProfilo from './ModuloProfilo'
 
@@ -42,8 +43,12 @@ export default async function PaginaProfilo() {
         )}
       </dl>
 
-      {/* L'email e la password si cambiano da Supabase Auth: non le gestiamo noi (vedi CLAUDE.md). */}
-      <p className="mt-6 text-sm text-text/50">
+      {/* Email e password restano in mano a Supabase Auth: noi non tocchiamo né hash né sessioni
+          (vedi CLAUDE.md). Qui c'è solo il modulo che avvia il cambio: le conferme le manda lui. */}
+      <div className="mt-6">
+        <CambiaEmail attuale={profilo.email} />
+      </div>
+      <p className="mt-4 text-sm text-text/50">
         Per cambiare la password esci e usa “Password dimenticata”.
       </p>
 

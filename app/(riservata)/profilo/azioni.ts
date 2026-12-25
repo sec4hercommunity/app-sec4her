@@ -12,9 +12,9 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { vetrinaAttiva } from '@/config/vetrina'
 import { verificaProfilo } from '@/lib/dal'
-import { configSupabase } from '@/lib/supabase/config'
+import { configSupabase, urlSito } from '@/lib/supabase/config'
 import { creaClientServer } from '@/lib/supabase/server'
-import { validaCognome, validaNome } from '@/lib/validazione'
+import { validaCognome, validaEmail, validaNome } from '@/lib/validazione'
 
 export type StatoProfilo = {
   errori?: Record<string, string>
@@ -52,6 +52,54 @@ export async function aggiornaProfilo(_prima: StatoProfilo, dati: FormData): Pro
 
   // Il nome compare nell'header e nei moduli: si ricaricano le pagine riservate.
   revalidatePath('/', 'layout')
+  return { fatto: true }
+}
+
+/* -------------------------------------------------------------------------- */
+/* CAMBIO DELL'INDIRIZZO EMAIL                                                 */
+/* -------------------------------------------------------------------------- */
+
+// L'email non è un dato come gli altri: è la chiave di riserva dell'account, perché chi la
+// controlla può chiedere "password dimenticata" e entrare. Cambiarla è quindi il gesto più
+// pericoloso della pagina, più della cancellazione: cancellare chiude la porta, spostare l'email
+// la consegna a qualcun altro.
+//
+// Per questo: si chiede la PASSWORD (un computer lasciato aperto non deve bastare), e il
+// cambio non è immediato. Supabase manda una conferma a ENTRAMBI gli indirizzi — quello vecchio
+// e quello nuovo (double_confirm_changes in supabase/config.jsonc): finché non si clicca su
+// tutti e due, l'email resta quella di prima. Così, se qualcuno ci provasse, la proprietaria
+// se ne accorge da un'email che non ha chiesto, e senza il suo clic non succede niente.
+export async function cambiaEmail(_prima: StatoProfilo, dati: FormData): Promise<StatoProfilo> {
+  if (vetrinaAttiva(Boolean(configSupabase()))) {
+    return { messaggio: 'Modalità vetrina: senza Supabase non c’è nessun account da modificare.' }
+  }
+
+  const utente = await verificaProfilo()
+  const nuova = campo(dati, 'email').trim().toLowerCase()
+  const password = campo(dati, 'password')
+
+  const erroreEmail = validaEmail(nuova)
+  if (erroreEmail) return { errori: { email: erroreEmail } }
+  if (nuova === utente.email.toLowerCase()) {
+    return { errori: { email: 'È già il tuo indirizzo attuale.' } }
+  }
+  if (!password) return { errori: { password: 'Inserisci la password per confermare.' } }
+
+  const supabase = await creaClientServer()
+
+  // Si riverifica la password, come per la cancellazione. Il messaggio non dice altro.
+  const { error: erroreAccesso } = await supabase.auth.signInWithPassword({ email: utente.email, password })
+  if (erroreAccesso) return { errori: { password: 'Password non corretta.' } }
+
+  const { error } = await supabase.auth.updateUser(
+    { email: nuova },
+    { emailRedirectTo: `${urlSito()}/auth/conferma?prossima=/profilo` },
+  )
+
+  // L'errore non si riporta parola per parola: direbbe se quell'indirizzo è già registrato,
+  // cioè permetterebbe di scoprire chi è iscritta provando indirizzi a caso.
+  if (error) return { messaggio: 'Non è stato possibile avviare il cambio. Riprova più tardi.' }
+
   return { fatto: true }
 }
 
