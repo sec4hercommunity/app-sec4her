@@ -18,7 +18,7 @@ Backend: account, database protetto, le sezioni collegate e l'area admin
 ## Descrizione (da incollare)
 
 ```markdown
-Questa PR porta su `main` tutto il lavoro fatto finora su `backend-auth`: 68 commit.
+Questa PR porta su `main` tutto il lavoro fatto finora su `backend-auth`: una settantina di commit.
 `main` oggi ha un solo commit, quindi di fatto è il primo vero arrivo del progetto.
 
 È tanta roba in una volta sola, e me ne rendo conto. Sotto c'è un ordine di lettura
