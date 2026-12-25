@@ -61,7 +61,10 @@ export default function CardEventoMese({ evento, iscritte, iscrizione, ora, onPa
 
         <div className="flex flex-col gap-6 lg:w-[22rem]">
           <div className="rounded-xl border border-white/10 bg-ink/80 p-5 font-mono">
-            <p className="text-xs text-text/50">$ countdown --evento {evento.id.split('-')[0]}</p>
+            {/* Qui prima c'era il primo pezzo dell'id. Coi dati finti era uno slug leggibile e
+                sembrava un nome; con gli id veri del database diventa "e379af26", cioè un codice
+                interno in faccia a chi legge. Il tema dice qualcosa e si scrive da sé. */}
+            <p className="text-xs text-text/50">$ countdown --tema {evento.tema}</p>
             {inCorso ? (
               <p className="mt-3 text-2xl font-bold text-hack sm:text-3xl">
                 &gt; in corso ora<span className="cursor-blink">_</span>
