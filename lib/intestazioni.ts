@@ -9,6 +9,21 @@
 
 const CONNESSIONI_SUPABASE = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').trim()
 
+// ---- Le tre deroghe dello SVILUPPO, e perché non arrivano in produzione ----
+//
+// "npm run dev" non è il sito: è un'officina con la pagina ancora aperta sul banco. React in
+// modalità sviluppo usa eval() per ricostruire gli stack degli errori (in produzione non lo fa
+// mai), Turbopack ricarica la pagina via websocket, e il riquadro rosso degli errori si disegna
+// in un worker creato da un blob. Senza queste tre righe la CSP blocca tutto e in locale compare
+// "eval() is not supported in this environment".
+//
+// Che NON finiscano online non è una promessa: lo decide `next build`, che fissa NODE_ENV a
+// "production". Ed è lo stesso interruttore della modalità vetrina (config/vetrina.ts), scelto
+// apposta: un solo interruttore da controllare, non due.
+const IN_SVILUPPO = process.env.NODE_ENV !== 'production'
+const EVAL_SVILUPPO = IN_SVILUPPO ? " 'unsafe-eval'" : ''
+const WEBSOCKET_SVILUPPO = IN_SVILUPPO ? ' ws: wss:' : ''
+
 // Content-Security-Policy: l'elenco di dove il browser può prendere le cose.
 // Tutto ciò che non è scritto qui dentro è vietato.
 export function csp(nonce: string | null): string {
@@ -16,10 +31,10 @@ export function csp(nonce: string | null): string {
     ? // 'strict-dynamic': vale il nonce, e gli script caricati da uno script fidato ereditano la
       // fiducia. Così non serve elencare i domini a mano, che è la fonte principale di CSP
       // scritte male. Le due voci dopo le ignorano i browser moderni e servono ai vecchi.
-      `'nonce-${nonce}' 'strict-dynamic' https: 'unsafe-inline'`
+      `'nonce-${nonce}' 'strict-dynamic' https: 'unsafe-inline'${EVAL_SVILUPPO}`
     : // Pagine pubbliche servite come file già pronti: non c'è una richiesta per cui generare
       // un nonce diverso ogni volta. Vedi il commento in proxy.ts: è una scelta, non una svista.
-      `'self' 'unsafe-inline'`
+      `'self' 'unsafe-inline'${EVAL_SVILUPPO}`
 
   return [
     `default-src 'self'`,
@@ -31,13 +46,15 @@ export function csp(nonce: string | null): string {
     `font-src 'self' data:`,
     // Dove il browser può mandare dati: noi e Supabase. Se uno script estraneo finisse in pagina,
     // questa riga gli impedisce di spedire altrove quello che ha letto.
-    `connect-src 'self' ${CONNESSIONI_SUPABASE}`.trim(),
+    `connect-src 'self' ${CONNESSIONI_SUPABASE}${WEBSOCKET_SVILUPPO}`.trim(),
     `form-action 'self'`,
     // Nessuno può mettere il nostro sito dentro un iframe: è la difesa contro il clickjacking,
     // cioè la pagina finta sovrapposta alla nostra per far cliccare cose non volute.
     `frame-ancestors 'none'`,
     `base-uri 'self'`,
     `object-src 'none'`,
+    // I worker: in produzione solo i nostri file, in sviluppo anche i blob del riquadro errori.
+    `worker-src 'self'${IN_SVILUPPO ? ' blob:' : ''}`,
     `upgrade-insecure-requests`,
   ].join('; ')
 }
