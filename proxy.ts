@@ -81,6 +81,16 @@ export async function proxy(richiesta: NextRequest) {
 }
 
 export const config = {
-  // Tutte le pagine tranne i file statici e le immagini.
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)'],
+  // Tutte le pagine tranne i file statici, le immagini e il webhook di Stripe.
+  //
+  // IL WEBHOOK VA ESCLUSO, e non è un'ottimizzazione. Stripe non ha un account sul nostro
+  // sito: passando di qui finirebbe nel ramo "non sei loggata" e si prenderebbe un redirect
+  // ad /accedi al posto della risposta. Noi vedremmo pagamenti riusciti su Stripe e nessuna
+  // socia sul sito, senza nessun errore da nessuna parte — il tipo di guasto che si scopre
+  // dopo settimane. Chi lo protegge è la firma del messaggio, verificata nel route handler:
+  // una difesa più adatta di un controllo di sessione, perché Stripe una sessione non ce
+  // l'ha e non deve averla.
+  matcher: [
+    '/((?!api/stripe/webhook|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)',
+  ],
 }

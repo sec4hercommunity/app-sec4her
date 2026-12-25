@@ -5,8 +5,10 @@ import { LINK } from '@/components/ctf/stili'
 import ProssimaLezione from '@/components/lezione/ProssimaLezione'
 import ProvaLezione, { LezioneCorrenteProvider, LezioneProtetta } from '@/components/lezione/Prova'
 import RiquadroSessione from '@/components/lezioni/RiquadroSessione'
+import RiquadroSoloSocie from '@/components/lezioni/RiquadroSoloSocie'
 import { BadgeLezioneAttuale } from '@/components/lezioni/StatoLezioneClient'
 import { caricaCatalogo, caricaFileLezione } from '@/lib/catalogo'
+import { eSocia, verificaProfilo } from '@/lib/dal'
 import { durataTesto } from '@/lib/eventi'
 
 // Una pagina per ogni lezione del catalogo (file MDX in content/lezioni/ + lezioni di esempio).
@@ -23,7 +25,15 @@ export default async function PaginaLezione({ params }: { params: Promise<{ modu
   const indice = modulo?.lezioni.findIndex((l) => l.slug === slugLezione) ?? -1
   if (!modulo || indice < 0) notFound()
   const lezione = modulo.lezioni[indice]
-  const file = lezione.haContenuto ? await caricaFileLezione(modulo.slug, lezione.slug) : null
+
+  // IL CANCELLO. Sta qui, prima di caricaFileLezione, e non è un dettaglio di ordine: se il
+  // file venisse letto e poi "nascosto" nella pagina, il suo contenuto sarebbe comunque dentro
+  // l'HTML spedito al browser, e basterebbe guardare il sorgente. Non leggendolo affatto, non
+  // c'è niente da trovare. Nascondere non è proteggere.
+  const profilo = await verificaProfilo()
+  const chiusa = modulo.soloSocie === true && !eSocia(profilo)
+
+  const file = !chiusa && lezione.haContenuto ? await caricaFileLezione(modulo.slug, lezione.slug) : null
   const Contenuto = file?.default
 
   // <ProssimaLezione> nell'MDX riceve dal frontmatter ("prossima") a quale lezione portare.
@@ -70,6 +80,14 @@ export default async function PaginaLezione({ params }: { params: Promise<{ modu
       </header>
 
       <div className="mx-auto mt-8 max-w-4xl">
+        {chiusa ? (
+          <RiquadroSoloSocie
+            modulo={modulo.slug}
+            numeroModulo={modulo.numero}
+            titoloLezione={lezione.titolo}
+            descrizione={lezione.descrizione}
+          />
+        ) : (
         <LezioneProtetta>
           {Contenuto ? (
             <article className="leading-relaxed">
@@ -86,6 +104,7 @@ export default async function PaginaLezione({ params }: { params: Promise<{ modu
           )}
           <ProvaLezione />
         </LezioneProtetta>
+        )}
 
         <div className="mt-14">
           <RiquadroSessione modulo={modulo.slug} sessioneId={lezione.sessioneLive} largo />

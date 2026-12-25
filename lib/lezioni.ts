@@ -52,6 +52,13 @@ export type Modulo = {
   approccio: string
   descrizione: string // testo della pagina del modulo
   aperto: boolean // false = 🔒 prossimamente
+  // true = le lezioni di questo modulo si leggono solo da socie (fase B7).
+  //
+  // È una DECISIONE DI PRODOTTO, non tecnica: quanto si dà prima di chiedere di pagare.
+  // Per questo vive in un posto solo e ben visibile, data/lezioni-mock.ts, dove si cambia
+  // una parola per modulo. Il controllo però non è qui: una riga del browser non chiude
+  // niente. Chiude il server, nella pagina della lezione e nelle azioni del quiz.
+  soloSocie?: boolean
   lezioni: Lezione[]
 }
 

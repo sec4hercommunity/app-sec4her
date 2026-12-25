@@ -22,7 +22,7 @@
 
 import { vetrinaAttiva } from '@/config/vetrina'
 import { caricaCatalogo } from '@/lib/catalogo'
-import { verificaProfilo } from '@/lib/dal'
+import { eSocia, verificaProfilo } from '@/lib/dal'
 import { correggiQuiz, type EsitoQuiz, type Lezione } from '@/lib/lezioni'
 import { segretiProva } from '@/lib/prove'
 import { configSupabase } from '@/lib/supabase/config'
@@ -76,6 +76,21 @@ async function idNelDatabase(modulo: string, lezione: string) {
   return id ? { supabase, id } : null
 }
 
+// Il modulo è riservato alle socie e chi chiede non lo è?
+//
+// Chiudere la PAGINA e lasciare aperte queste azioni non sarebbe chiudere niente: una Server
+// Action è un indirizzo come un altro, e chi sa di che lezione si tratta può chiamarla senza
+// mai aprire la pagina. Un cancello che vale solo per chi entra dalla porta principale è un
+// arredo, non un cancello.
+async function chiusaPerTe(slugModulo: string): Promise<boolean> {
+  const moduli = await caricaCatalogo()
+  const m = moduli.find((x) => x.slug === slugModulo)
+  if (m?.soloSocie !== true) return false
+  return !eSocia(await verificaProfilo())
+}
+
+const SERVE_MEMBERSHIP = 'Questa lezione è riservata alle socie. Trovi tutto nella pagina Membership.'
+
 // Le risposte arrivano dal browser: vanno trattate come testo qualunque, non come numeri.
 function risposteValide(risposte: unknown, quante: number): number[] {
   const elenco = Array.isArray(risposte) ? risposte : []
@@ -91,6 +106,7 @@ function risposteValide(risposte: unknown, quante: number): number[] {
 
 export async function inviaQuiz(modulo: string, lezione: string, risposte: unknown): Promise<RispostaQuiz> {
   await verificaProfilo() // manda ad /accedi se la sessione non è valida
+  if (await chiusaPerTe(modulo)) return { ok: false, messaggio: SERVE_MEMBERSHIP }
 
   const voce = await lezioneDelCatalogo(modulo, lezione)
   if (!voce || voce.prova?.tipo !== 'quiz') return { ok: false, messaggio: 'Questa lezione non ha un quiz.' }
@@ -140,6 +156,7 @@ export async function inviaQuiz(modulo: string, lezione: string, risposte: unkno
 
 export async function inviaFlag(modulo: string, lezione: string, flag: unknown): Promise<RispostaFlag> {
   await verificaProfilo()
+  if (await chiusaPerTe(modulo)) return { ok: false, messaggio: SERVE_MEMBERSHIP }
 
   const voce = await lezioneDelCatalogo(modulo, lezione)
   if (!voce || voce.prova?.tipo !== 'flag') return { ok: false, messaggio: 'Questa lezione non ha una flag.' }
@@ -191,6 +208,7 @@ export type RispostaCompletata = { ok: true; xp: number } | { ok: false; messagg
 // salta una prova spuntandola a mano) e se la lezione non è ancora sbloccata.
 export async function completaLezione(modulo: string, lezione: string): Promise<RispostaCompletata> {
   await verificaProfilo()
+  if (await chiusaPerTe(modulo)) return { ok: false, messaggio: SERVE_MEMBERSHIP }
 
   const voce = await lezioneDelCatalogo(modulo, lezione)
   if (!voce) return { ok: false, messaggio: 'Lezione non trovata.' }

@@ -81,6 +81,13 @@ export default function Header() {
                     ★ Area admin
                   </Link>
                 )}
+                <Link
+                  href="/membership"
+                  onClick={() => setAperto(false)}
+                  className="block rounded-lg px-3 py-2.5 font-mono text-sm font-bold text-text transition hover:bg-brand/20 hover:text-white"
+                >
+                  ✦ Membership
+                </Link>
                 {/* Il mio profilo: nome e cognome dalla tabella profiles (fase B2) */}
                 <Link
                   href="/profilo"

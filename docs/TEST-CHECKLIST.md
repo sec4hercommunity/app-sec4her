@@ -337,7 +337,56 @@ Serve un account con `ruolo = 'admin'` in `profiles`. Con un account normale la 
 
 ---
 
-## 11. Pulizia prima di aprire al pubblico
+## 11. Membership e pagamenti (`/membership`)
+
+Serve un account Stripe in **modalità test** e le quattro variabili di `.env.example`. Le carte
+di prova di Stripe: `4242 4242 4242 4242` (riesce), `4000 0000 0000 0002` (rifiutata), data
+futura qualsiasi, CVC qualsiasi. Non usare mai una carta vera in modalità test.
+
+- [ ] **Senza chiavi configurate** — Apri `/membership`. → Compare l'avviso giallo “pagamenti non
+      configurati” e i pulsanti dicono che non sono attivi. Nessun pulsante muto.
+- [ ] **Il webhook regge** — Con il sito avviato: `npm run prova:webhook`. → 7 prove su 7. Prova
+      firma mancante, firma falsa, segreto sbagliato, corpo manomesso e messaggio vecchio
+      rigiocato, **e** che una firma valida passi (senza quest'ultima le altre non dicono nulla).
+- [ ] **Pagamento riuscito** — `stripe listen --forward-to localhost:3000/api/stripe/webhook` in
+      un terminale, poi “Diventa socia” e la carta `4242…`. → Si torna su `/membership`; dopo
+      qualche secondo e un refresh risulta **socia attiva**. In `profiles` la riga ha
+      `membership_status = 'active'` e `stripe_customer_id` valorizzato.
+- [ ] **Non ci si fa socie da sole** — Da loggata, nella console del browser:
+      `await supabase.rpc('applica_abbonamento', {})` → *permission denied*. E
+      `.from('profiles').update({ membership_status: 'active' })` → errore sulla colonna.
+- [ ] **Lo stesso messaggio due volte** — Nel terminale di `stripe listen`, rimanda l'ultimo
+      evento (`stripe events resend <evt_...>`). → Il sito risponde `{"gia_elaborato": ...}` e
+      **non** si crea un secondo abbonamento.
+- [ ] **Disdetta** — “Gestisci abbonamento” → disdici dal portale Stripe. → La pagina dice fino a
+      quando resti socia, e alla scadenza lo stato diventa `canceled`.
+- [ ] **Carta rifiutata** — Rifai il giro con `4000 0000 0000 0002`. → Non diventi socia e la
+      pagina non lo dice mai.
+
+---
+
+## 12. Lezioni riservate alle socie
+
+⚠️ **Questa parte non è mai stata provata dal vivo**: serve un account loggato che NON sia
+socia, e va fatta con due account. Accendi il lucchetto mettendo `soloSocie: true` su un modulo
+in `data/lezioni-mock.ts`, poi **rimettilo a `false`** quando hai finito.
+
+- [ ] **La pagina si chiude** — Da un account non socia apri una lezione di quel modulo. →
+      Compare il riquadro “Riservata alle socie”, non la lezione.
+- [ ] **Il contenuto non arriva proprio** — Sulla stessa pagina: tasto destro → *Visualizza
+      sorgente*, e cerca una frase della lezione. → **Non deve esserci.** Se c'è, il cancello sta
+      nascondendo invece di proteggere, ed è il bug peggiore di tutta questa parte.
+- [ ] **Nemmeno l'API** — Sempre da non socia, apri una lezione **non** riservata, fai il quiz e
+      guarda nel pannello Rete quale richiesta parte. Rifai quella richiesta cambiando il nome
+      del modulo con quello riservato. → Deve rispondere “riservata alle socie”, non correggere.
+- [ ] **Da socia si apre** — Stesso modulo, account socia attiva. → La lezione si vede e il quiz
+      funziona.
+- [ ] **Le admin passano** — Da admin non socia. → Si vede. È voluto: chi amministra deve poter
+      controllare che le pagine delle socie non siano rotte.
+
+---
+
+## 13. Pulizia prima di aprire al pubblico
 
 Non c’è un ambiente di test separato: il progetto Supabase su cui sviluppiamo è lo stesso
 che servirà il sito pubblico. Comodo (un database solo, una serie di chiavi sola), ma vuol
@@ -358,7 +407,7 @@ dire che tutto quello che proviamo oggi resta dentro. **Da fare prima del lancio
 
 ---
 
-## 12. Controlli finali (per chi sviluppa)
+## 14. Controlli finali (per chi sviluppa)
 
 - [ ] `npx tsc --noEmit` → nessun errore.
 - [ ] `npm run lint` → nessun avviso.

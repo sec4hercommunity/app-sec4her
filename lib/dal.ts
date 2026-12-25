@@ -96,6 +96,16 @@ export async function verificaProfilo(): Promise<Profilo> {
   return profilo
 }
 
+// È socia? Lo dice membership_status, che arriva dalla tabella profiles — cioè dal webhook di
+// Stripe, l'unico che può scriverlo. Le admin passano sempre: devono poter vedere quello che
+// vedono le socie, altrimenti non potrebbero accorgersi che è rotto.
+//
+// Si usa SUL SERVER, per non costruire nemmeno la pagina. Usarlo nel browser per nascondere
+// qualcosa sarebbe inutile: quello che il server ha già mandato è già in mano a chi guarda.
+export function eSocia(profilo: Profilo): boolean {
+  return profilo.membership === 'active' || profilo.ruolo === 'admin'
+}
+
 // Da usare nelle pagine e nelle azioni riservate alle admin: blocca sul SERVER, non nascondendo un pulsante.
 export async function verificaAdmin(): Promise<Profilo> {
   const profilo = await verificaProfilo()

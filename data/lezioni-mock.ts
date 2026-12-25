@@ -12,6 +12,12 @@
 import { LINKS } from '@/config/links'
 import type { Modulo, SessioneLive } from '@/lib/lezioni'
 
+// "soloSocie": quali moduli si leggono solo da socie (fase B7). Oggi NESSUNO: si entra, si
+// legge, e chi vuole sostenere il progetto si abbona. Quanto dare prima di chiedere di pagare
+// è una decisione di prodotto, non tecnica, e non la prende il codice: si cambia qui, una
+// parola per modulo, e il resto del sito si adegua da solo (lucchetto nella mappa, riquadro al
+// posto della lezione, quiz chiuso). Il controllo vero sta sul SERVER: vedi app/(riservata)/
+// lezioni/[modulo]/[lezione]/page.tsx e le azioni del quiz.
 export const MODULI_BASE: Modulo[] = [
   {
     numero: 1,
@@ -22,6 +28,7 @@ export const MODULI_BASE: Modulo[] = [
     descrizione:
       'Il web è uno scambio di messaggi. Qui impariamo a leggerli: cosa chiede il browser, cosa risponde il server e come ci si mette in mezzo con un proxy. Niente teoria astratta: OSI, TCP/UDP e subnetting arrivano quando servono.',
     aperto: true,
+    soloSocie: false,
     lezioni: [], // dai file MDX in content/lezioni/01-basi-rete-web/
   },
   {
@@ -34,6 +41,7 @@ export const MODULI_BASE: Modulo[] = [
     descrizione:
       'Le vulnerabilità più comuni del web, viste dal lato di chi attacca: dove nascono, quali domande farsi davanti a un target, come si riconoscono. Il metodo prima della soluzione.',
     aperto: true,
+    soloSocie: false,
     // Lezioni di riserva: oggi arrivano tutte dai file MDX in content/lezioni/02-vulnerabilita-web/
     // (titolo, livello, durata, xp, prova… dal frontmatter). Questo elenco si usa solo se la cartella è vuota.
     lezioni: [
@@ -109,6 +117,7 @@ export const MODULI_BASE: Modulo[] = [
     approccio: 'Fatti insieme, guidati step by step.',
     descrizione: 'I lab della Web Security Academy di PortSwigger, affrontati insieme e guidati passo per passo.',
     aperto: false,
+    soloSocie: false,
     lezioni: [],
   },
   {
@@ -119,6 +128,7 @@ export const MODULI_BASE: Modulo[] = [
     approccio: 'Si impara 1000x più che da sole.',
     descrizione: 'Giornate di Capture The Flag in squadra: si impara mille volte di più che da sole.',
     aperto: false,
+    soloSocie: false,
     lezioni: [],
   },
   {
@@ -130,6 +140,7 @@ export const MODULI_BASE: Modulo[] = [
     descrizione:
       'Piccoli team che cercano vulnerabilità reali. I bug trovati restano confidenziali: dall’esperienza estraiamo solo il metodo.',
     aperto: false,
+    soloSocie: false,
     lezioni: [],
   },
   {
@@ -140,6 +151,7 @@ export const MODULI_BASE: Modulo[] = [
     approccio: 'Costruito insieme, come team.',
     descrizione: 'Un ambiente controllato per attacchi simulati, 100% legale, costruito insieme come team.',
     aperto: false,
+    soloSocie: false,
     lezioni: [],
   },
   {
@@ -150,6 +162,7 @@ export const MODULI_BASE: Modulo[] = [
     approccio: 'Per allargare l’orizzonte oltre il web hacking.',
     descrizione: 'OSINT, social engineering e privacy: per allargare l’orizzonte oltre il web hacking.',
     aperto: false,
+    soloSocie: false,
     lezioni: [],
   },
 ]

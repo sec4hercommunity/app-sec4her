@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { verificaProfilo } from '@/lib/dal'
 import CambiaEmail from './CambiaEmail'
 import CancellaAccount from './CancellaAccount'
@@ -33,7 +34,11 @@ export default async function PaginaProfilo() {
         </div>
         <div className="flex justify-between gap-4">
           <dt className="text-text/60">Membership</dt>
-          <dd className="font-mono text-text/90">{ETICHETTA_MEMBERSHIP[profilo.membership] ?? profilo.membership}</dd>
+          <dd className="font-mono text-text/90">
+            <Link href="/membership" className="text-brand underline underline-offset-4">
+              {ETICHETTA_MEMBERSHIP[profilo.membership] ?? profilo.membership}
+            </Link>
+          </dd>
         </div>
         {profilo.ruolo === 'admin' && (
           <div className="flex justify-between gap-4">
