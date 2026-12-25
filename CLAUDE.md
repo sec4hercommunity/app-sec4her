@@ -110,6 +110,9 @@ npm run semina:lezioni   # rigenera la migrazione che carica moduli e lezioni su
                          # (legge i file MDX; poi: npx supabase db push --remote)
 npm run prova:lezioni    # prova le difese delle lezioni con un account vero
                          # (SEC4HER_EMAIL e SEC4HER_PASSWORD come variabili d'ambiente)
+
+npm run estrai:corsi     # rigenera estratto-corsi/: le lezioni MDX tradotte in Markdown
+                         # leggibile fuori dal sito (non tocca RECAP-CORSI.md, scritto a mano)
 ```
 
 ## Regole di lavoro

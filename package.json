@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "oxlint",
     "semina:lezioni": "node --experimental-strip-types --import ./scripts/alias.mjs scripts/semina-lezioni.ts",
+    "estrai:corsi": "node scripts/estrai-corsi.mjs",
     "prova:lezioni": "node scripts/prova-lezioni.mjs",
     "prova:webhook": "node scripts/prova-webhook.mjs"
   },
