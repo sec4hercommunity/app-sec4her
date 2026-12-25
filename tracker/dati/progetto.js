@@ -47,7 +47,7 @@ window.PROGETTO = {
     {
       nome: 'Tabelle del database',
       stato: 'corso',
-      nota: '13 tabelle create e protette: profiles, modules, lessons, quiz_questions, lesson_secrets, lesson_progress, lesson_attempts, events, event_private, event_registrations, ctfs, ctf_groups, ctf_group_members. Manca solo subscriptions (fase B7, gennaio). Il 23/12 applicata anche la migrazione del 22/12 (esiti_quiz): ora il quiz può dire QUALI domande hai sbagliato senza rivelare la risposta giusta. Nessuna migrazione in sospeso.',
+      nota: '13 tabelle create e protette: profiles, modules, lessons, quiz_questions, lesson_secrets, lesson_progress, lesson_attempts, events, event_private, event_registrations, ctfs, ctf_groups, ctf_group_members. 15 tabelle dal 25/12: aggiunte subscriptions e stripe_events (fase B7, migrazione applicata). Il 23/12 applicata anche la migrazione del 22/12 (esiti_quiz): ora il quiz può dire QUALI domande hai sbagliato senza rivelare la risposta giusta. Nessuna migrazione in sospeso.',
     },
     {
       nome: 'Impostazioni Auth nel pannello',
@@ -160,7 +160,7 @@ window.PROGETTO = {
         { nome: 'ctfs + gruppi', stato: 'fatto', fase: 'B5', nota: 'TABELLE il 13/12, APP COLLEGATA il 25/12. I limiti 5 gruppi / 5 membri / un gruppo per CTF stavano in CtfProvider, cio\u00e8 nel browser: bastava la console per scavalcarli. Ora li fa valere il database e la pagina li usa solo per disegnare le barre. Aggiunta la vista ctf_membri: per mostrare chi \u00e8 in un gruppo serve il nome delle altre, ma le regole di profiles lasciano leggere solo la propria riga \u2014 e deve restare cos\u00ec, perch\u00e9 in una community di donne nella sicurezza l\u2019elenco di chi c\u2019\u00e8 dentro \u00e8 a sua volta un dato da proteggere. La vista espone nome e iniziale del cognome, MAI l\u2019email: nel browser l\u2019identit\u00e0 di un membro \u00e8 l\u2019id dell\u2019account. Manca: inserire i CTF veri (tabella vuota, avviso giallo in sviluppo).' },
         { nome: 'Collegare l\u2019app alle tabelle', stato: 'fatto', fase: 'B3-B5', nota: 'CHIUSA il 25/12. Lezioni (23/12), Eventi (24/12) e CTF (25/12) leggono tutti dal database sul server e scrivono tramite le funzioni di Postgres. I dati finti di data/*-mock.ts restano solo come esempio in sviluppo, con un avviso giallo in pagina quando sono loro a comparire. In produzione non si vedono mai: l\u00e0 una tabella vuota resta una pagina vuota.' },
         { nome: 'Caricare i dati veri', stato: 'corso', nota: 'LEZIONI il 23/12: 7 moduli e 8 lezioni nel database, rigenerabili con \u201cnpm run semina:lezioni\u201d. PRIMO EVENTO VERO il 25/12, creato dall\u2019area admin. Restano i CTF (data/ctf-mock.ts) e le sessioni live: da qui in poi non \u00e8 pi\u00f9 lavoro di codice, \u00e8 roba da scrivere dall\u2019area admin quando c\u2019\u00e8 qualcosa di vero da annunciare.' },
-        { nome: 'subscriptions', stato: 'corso', fase: 'B7', nota: 'TABELLE SCRITTE il 25/12 (migrazione 20261225180000, ANCORA DA APPLICARE al database). subscriptions + stripe_events. Le scrive solo il webhook firmato; dal browser si legge il proprio abbonamento e basta. stripe_events esiste perch\u00e9 Stripe rimanda lo stesso messaggio finch\u00e9 non riceve un 2xx: senza, un pagamento verrebbe applicato due volte, e a dire di no \u00e8 la chiave primaria, non un if. Ogni riga porta l\u2019istante dell\u2019evento: un messaggio vecchio arrivato in ritardo non riporta indietro lo stato.' },
+        { nome: 'subscriptions', stato: 'fatto', fase: 'B7', nota: 'APPLICATE al database il 25/12 (migrazione 20261225180000) e provate dall’esterno: subscriptions e stripe_events chiuse al browser (401 permission denied), e le tre funzioni che toccano i soldi — applica_abbonamento, collega_cliente_stripe, evento_stripe_nuovo — non sono chiamabili da nessun ruolo del browser (401 permission denied for function). Chiamarle può solo la chiave segreta del server, cioè il webhook, dopo aver verificato la firma. Le scrive solo il webhook firmato; dal browser si legge il proprio abbonamento e basta. stripe_events esiste perch\u00e9 Stripe rimanda lo stesso messaggio finch\u00e9 non riceve un 2xx: senza, un pagamento verrebbe applicato due volte, e a dire di no \u00e8 la chiave primaria, non un if. Ogni riga porta l\u2019istante dell\u2019evento: un messaggio vecchio arrivato in ritardo non riporta indietro lo stato.' },
       ],
     },
 
@@ -351,7 +351,7 @@ window.PROGETTO = {
       periodo: 'Dopo l’11 gennaio',
       titolo: 'Rimandato di proposito',
       voci: [
-        { nome: 'B7 Stripe · B8 bot Discord', stato: 'manca' },
+        { nome: 'B8 bot Discord (B7 Stripe: codice e tabelle già pronti, mancano le chiavi)', stato: 'manca' },
         { nome: 'Lezioni OWASP rimanenti (A03, A08, A09, A10)', stato: 'manca' },
         { nome: 'Progetto Supabase di produzione separato', stato: 'manca' },
       ],
@@ -369,7 +369,7 @@ window.PROGETTO = {
       'FATTO il 25/12: primo evento vero creato da /admin, flusso admin provato dal vivo con esito positivo. L\u2019avviso giallo \u201ceventi finti\u201d \u00e8 sparito da s\u00e9: \u00e8 la prova che la pagina legge il database.',
       'DA FARE TU, con un account di prova e NON col tuo: provare la cancellazione account. Non si torna indietro, quindi va provata una volta sola e su un account che non ti serve.',
       'DA FARE TU: i tre SOSTITUISCI della pagina /privacy (titolare del trattamento, indirizzo, data) e i 7 link veri in config/links.ts. Sono segnaposto gialli: si vedono a occhio.',
-      'Sviluppo, prossimo pezzo: la sezione Note \u00e8 l\u2019ultima senza dati veri (tre aree su cinque sono vuote). Poi restano Stripe e il bot Discord, rimandati a gennaio per scelta.',
+      'Sviluppo, prossimo pezzo: la sezione Note \u00e8 l\u2019ultima senza dati veri (tre aree su cinque sono vuote). Di Stripe restano solo le chiavi di test (il codice e le tabelle ci sono dal 25/12); il bot Discord è rimandato a gennaio per scelta.',
       'Appena il sito \u00e8 su Vercel: aggiungere l\u2019indirizzo vero nei Redirect URL (una riga in supabase/config.jsonc + config push).',
     ],
   },
