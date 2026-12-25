@@ -165,6 +165,10 @@ function tra(giorni: number, ore: number, minuti = 0): string {
 
 // Una sessione a settimana, legata a un modulo (e alle lezioni che la indicano in "sessioneLive").
 // Pubblico solo il NUMERO di iscritte, mai i nomi.
+//
+// Dal 25/12 le sessioni vere stanno nella tabella events con tipo "sessione_live" e si creano
+// dall'area admin: queste restano l'esempio di SVILUPPO, mostrato solo finché quella tabella non
+// ne contiene nessuna, e con un avviso giallo in pagina che lo dice (lib/eventi-db.ts).
 export const SESSIONI_LIVE: SessioneLive[] = [
   {
     id: 'sessione-01-caido', // = "sessioneLive" nel frontmatter delle lezioni del modulo 1

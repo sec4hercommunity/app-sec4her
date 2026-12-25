@@ -29,37 +29,51 @@ type RigaEvento = {
   iscritte: number
 }
 
-async function eventiAdmin(): Promise<{ righe: RigaEvento[]; senzaDatabase: boolean }> {
-  if (vetrinaAttiva(Boolean(configSupabase())) || !configSupabase()) return { righe: [], senzaDatabase: true }
+type Modulo = { slug: string; titolo: string }
+
+async function eventiAdmin(): Promise<{ righe: RigaEvento[]; moduli: Modulo[]; senzaDatabase: boolean }> {
+  if (vetrinaAttiva(Boolean(configSupabase())) || !configSupabase()) {
+    return { righe: [], moduli: [], senzaDatabase: true }
+  }
 
   const supabase = await creaClientServer()
-  const [eventi, conteggi] = await Promise.all([
+  const [eventi, conteggi, moduli] = await Promise.all([
     supabase
       .from('events')
       .select('id, titolo, tema, inizio, durata_minuti, modalita, piattaforma, luogo, posti_totali, pubblicato, tipo')
       .order('inizio', { ascending: false }),
     supabase.from('event_counts').select('event_id, iscritte'),
+    supabase.from('modules').select('slug, numero, titolo').order('numero'),
   ])
 
   const iscritte = new Map<string, number>()
   for (const c of conteggi.data ?? []) iscritte.set(String(c.event_id), Number(c.iscritte) || 0)
 
   const righe = (eventi.data ?? []).map((r) => ({ ...r, iscritte: iscritte.get(r.id) ?? 0 }) as RigaEvento)
-  return { righe, senzaDatabase: false }
+  const elencoModuli = (moduli.data ?? []).map((m) => ({
+    slug: String(m.slug),
+    titolo: `${m.numero}. ${m.titolo}`,
+  }))
+  return { righe, moduli: elencoModuli, senzaDatabase: false }
 }
 
 export default async function PaginaAdmin() {
   await verificaAdmin()
-  const { righe, senzaDatabase } = await eventiAdmin()
+  const { righe, moduli, senzaDatabase } = await eventiAdmin()
   const ora = Date.now()
 
   return (
     <div className="pagina-scura mx-auto w-full max-w-3xl px-5 py-14">
       <h1 className="font-mono text-3xl font-bold">Area admin</h1>
       <p className="mt-2 text-text/70">
-        Da qui si pubblicano gli eventi veri, senza aprire il pannello di Supabase. Compaiono subito in{' '}
+        Da qui si pubblicano gli eventi e le sessioni live vere, senza aprire il pannello di Supabase. Compaiono
+        subito in{' '}
         <Link href="/eventi" className="text-brand underline underline-offset-4">
           Eventi
+        </Link>{' '}
+        e nel{' '}
+        <Link href="/lezioni" className="text-brand underline underline-offset-4">
+          percorso
         </Link>
         .
       </p>
@@ -72,17 +86,17 @@ export default async function PaginaAdmin() {
       )}
 
       <section className="mt-10 rounded-xl border border-white/10 bg-white/[0.03] p-6">
-        <h2 className="mb-6 font-mono text-xl font-bold">Nuovo evento</h2>
-        <ModuloEvento />
+        <h2 className="mb-6 font-mono text-xl font-bold">Nuovo evento o sessione live</h2>
+        <ModuloEvento moduli={moduli} />
       </section>
 
       <section className="mt-12">
         <h2 className="font-mono text-xl font-bold">
-          Eventi già pubblicati <span className="text-text/40">({righe.length})</span>
+          Già pubblicati <span className="text-text/40">({righe.length})</span>
         </h2>
 
         {righe.length === 0 ? (
-          <p className="mt-4 text-text/60">Nessun evento ancora. Il primo si crea qui sopra.</p>
+          <p className="mt-4 text-text/60">Niente ancora. Il primo si crea qui sopra.</p>
         ) : (
           <ul className="mt-5 space-y-3">
             {righe.map((r) => {

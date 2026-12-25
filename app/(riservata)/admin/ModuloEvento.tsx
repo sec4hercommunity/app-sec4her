@@ -23,15 +23,69 @@ function Errore({ testo }: { testo?: string }) {
   )
 }
 
-export default function ModuloEvento() {
+// moduli = gli slug e i titoli dei moduli del percorso, letti dal database dalla pagina: una
+// sessione live si attacca a un modulo, e lo slug dev'essere uno di quelli veri.
+export default function ModuloEvento({ moduli }: { moduli: { slug: string; titolo: string }[] }) {
   const [stato, azione, inCorso] = useActionState<StatoAdmin, FormData>(creaEvento, {})
   // La modalità cambia quali campi hanno senso: online vuole la piattaforma, in presenza il luogo.
   const [modalita, setModalita] = useState<'online' | 'presenza'>('online')
+  // Evento della pagina Eventi, oppure sessione live di un modulo del percorso: stessa tabella.
+  const [tipo, setTipo] = useState<'evento' | 'sessione_live'>('evento')
 
   return (
     <form action={azione} className="space-y-5">
       {stato.messaggio && <Avviso tipo="errore">{stato.messaggio}</Avviso>}
       {stato.fatto && <Avviso tipo="ok">{stato.fatto} ✅</Avviso>}
+
+      <fieldset>
+        <legend className={ETICHETTA}>Che cosa stai creando</legend>
+        <div className="flex flex-wrap gap-6 font-mono text-sm">
+          {(
+            [
+              ['evento', 'Evento (pagina Eventi)'],
+              ['sessione_live', 'Sessione live (di un modulo)'],
+            ] as const
+          ).map(([valore, nome]) => (
+            <label key={valore} className="flex cursor-pointer items-center gap-2">
+              <input
+                type="radio"
+                name="tipo"
+                value={valore}
+                checked={tipo === valore}
+                onChange={() => setTipo(valore)}
+                className="accent-[#6D44E0]"
+              />
+              {nome}
+            </label>
+          ))}
+        </div>
+        <Errore testo={stato.errori?.tipo} />
+      </fieldset>
+
+      {tipo === 'sessione_live' && (
+        <div>
+          <label htmlFor="modulo" className={ETICHETTA}>
+            Modulo del percorso
+          </label>
+          {moduli.length === 0 ? (
+            <p className="text-sm text-text/60">
+              Nessun modulo nel database: caricali con <code className="font-mono">npm run semina:lezioni</code>.
+            </p>
+          ) : (
+            <select id="modulo" name="modulo" defaultValue={moduli[0]?.slug} className={SELEZIONE}>
+              {moduli.map((m) => (
+                <option key={m.slug} value={m.slug}>
+                  {m.titolo}
+                </option>
+              ))}
+            </select>
+          )}
+          <Errore testo={stato.errori?.modulo} />
+          <p className="mt-1.5 text-sm text-text/50">
+            Comparirà in cima al percorso del modulo e nelle sue lezioni.
+          </p>
+        </div>
+      )}
 
       <Campo
         id="titolo"
@@ -173,7 +227,9 @@ export default function ModuloEvento() {
         In evidenza nella pagina Eventi
       </label>
 
-      <Pulsante disabled={inCorso}>{inCorso ? 'Pubblicazione…' : 'Pubblica evento'}</Pulsante>
+      <Pulsante disabled={inCorso}>
+        {inCorso ? 'Pubblicazione…' : tipo === 'sessione_live' ? 'Pubblica sessione live' : 'Pubblica evento'}
+      </Pulsante>
     </form>
   )
 }

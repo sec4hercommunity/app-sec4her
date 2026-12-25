@@ -99,6 +99,8 @@ export function validaIscrizione(d: Iscrizione): Partial<Record<keyof Iscrizione
 // ---- Creazione di un evento (area admin) ----
 
 export type DatiNuovoEvento = {
+  tipo: string // 'evento' oppure 'sessione_live'
+  modulo: string // solo per le sessioni live: lo slug del modulo del percorso
   titolo: string
   tema: string
   inizio: string // valore di <input type="datetime-local">
@@ -118,8 +120,16 @@ export const DESCRIZIONE_EVENTO_MAX = 2000
 // Le stesse regole che il database fa rispettare con i suoi vincoli, scritte una volta sola e
 // usate sia dal modulo sia dalla Server Action. Il database resta l'ultima parola: questo serve
 // a dare messaggi in italiano invece di errori di Postgres.
-export function validaNuovoEvento(d: DatiNuovoEvento): Partial<Record<keyof DatiNuovoEvento, string>> {
+export function validaNuovoEvento(
+  d: DatiNuovoEvento,
+  moduliValidi: readonly string[] = [],
+): Partial<Record<keyof DatiNuovoEvento, string>> {
   const e: Partial<Record<keyof DatiNuovoEvento, string>> = {}
+
+  if (d.tipo !== 'evento' && d.tipo !== 'sessione_live') e.tipo = 'Scegli che cosa stai creando.'
+  // Una sessione live senza modulo non saprebbe dove comparire nel percorso. Lo slug si
+  // confronta con i moduli veri: inventarne uno romperebbe il collegamento in silenzio.
+  if (d.tipo === 'sessione_live' && !moduliValidi.includes(d.modulo)) e.modulo = 'Scegli il modulo della sessione.'
 
   const titolo = d.titolo.trim()
   if (!titolo) e.titolo = 'Inserisci il titolo.'

@@ -44,6 +44,8 @@ export async function creaEvento(_prima: StatoAdmin, dati: FormData): Promise<St
   }
 
   const valori: DatiNuovoEvento = {
+    tipo: campo(dati, 'tipo'),
+    modulo: campo(dati, 'modulo'),
     titolo: campo(dati, 'titolo'),
     tema: campo(dati, 'tema'),
     inizio: campo(dati, 'inizio'),
@@ -58,18 +60,26 @@ export async function creaEvento(_prima: StatoAdmin, dati: FormData): Promise<St
     inEvidenza: dati.get('inEvidenza') === 'on',
   }
 
+  const supabase = await creaClientServer()
+
+  // Gli slug dei moduli si rileggono dal database, non si prendono dal modulo: così "modulo" non
+  // è un campo di testo libero verso una chiave esterna, ma una scelta fra quelli che esistono.
+  const moduli = await supabase.from('modules').select('slug')
+  const slugValidi = (moduli.data ?? []).map((m) => String(m.slug))
+
   // Le regole si riapplicano qui: quelle del browser servono a dare un messaggio gentile, non
   // a fermare chi manda la richiesta a mano.
-  const errori = validaNuovoEvento(valori)
+  const errori = validaNuovoEvento(valori, slugValidi)
   if (Object.values(errori).some(Boolean)) return { errori }
 
   const online = valori.modalita === 'online'
-  const supabase = await creaClientServer()
+  const sessione = valori.tipo === 'sessione_live'
 
   const { data, error } = await supabase
     .from('events')
     .insert({
-      tipo: 'evento',
+      tipo: sessione ? 'sessione_live' : 'evento',
+      module_slug: sessione ? valori.modulo : null,
       titolo: valori.titolo.trim(),
       tema: valori.tema,
       inizio: new Date(valori.inizio).toISOString(),
@@ -89,7 +99,7 @@ export async function creaEvento(_prima: StatoAdmin, dati: FormData): Promise<St
   if (error || !data) {
     // Il messaggio di Postgres non si mostra così com'è: può raccontare la struttura del
     // database a chi non dovrebbe conoscerla.
-    return { messaggio: 'Non è stato possibile creare l’evento. Controlla i campi e riprova.' }
+    return { messaggio: 'Non è stato possibile salvare. Controlla i campi e riprova.' }
   }
 
   // Il link della call va in una tabella separata: il database lo mostrerà solo alle iscritte.
@@ -100,9 +110,9 @@ export async function creaEvento(_prima: StatoAdmin, dati: FormData): Promise<St
     await supabase.from('event_private').upsert({ event_id: data.id, call_link: link })
   }
 
-  revalidatePath('/eventi')
+  revalidatePath(sessione ? '/lezioni' : '/eventi')
   revalidatePath('/admin')
-  return { fatto: `Evento creato: ${valori.titolo.trim()}` }
+  return { fatto: `${sessione ? 'Sessione live creata' : 'Evento creato'}: ${valori.titolo.trim()}` }
 }
 
 export async function eliminaEvento(id: string): Promise<{ ok: boolean; messaggio?: string }> {
@@ -114,6 +124,7 @@ export async function eliminaEvento(id: string): Promise<{ ok: boolean; messaggi
   if (error) return { ok: false, messaggio: 'Non è stato possibile eliminare l’evento.' }
 
   revalidatePath('/eventi')
+  revalidatePath('/lezioni')
   revalidatePath('/admin')
   return { ok: true }
 }

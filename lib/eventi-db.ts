@@ -2,8 +2,10 @@ import 'server-only'
 
 import { vetrinaAttiva } from '@/config/vetrina'
 import { EVENTI_INIZIALI } from '@/data/eventi-mock'
+import { SESSIONI_LIVE } from '@/data/lezioni-mock'
 import { utenteCorrente } from '@/lib/dal'
 import { PIATTAFORME, TEMI, type Evento, type Iscrizione, type Modalita, type Piattaforma, type Tema } from '@/lib/eventi'
+import type { SessioneLive } from '@/lib/lezioni'
 import { configSupabase } from '@/lib/supabase/config'
 import { creaClientServer } from '@/lib/supabase/server'
 
@@ -77,30 +79,27 @@ function daRiga(r: Record<string, unknown>, iscritte: number): Evento | null {
 const FINTI: EventiCaricati = { eventi: EVENTI_INIZIALI, iscrizioni: {}, finti: true }
 const VUOTI: EventiCaricati = { eventi: [], iscrizioni: {}, finti: false }
 
-export async function caricaEventi(tipo: 'evento' | 'sessione_live' = 'evento'): Promise<EventiCaricati> {
-  if (vetrinaAttiva(Boolean(configSupabase())) || !configSupabase()) return FINTI
+// Le colonne che servono a ricostruire un Evento. event_private arriva solo se la policy ce lo
+// lascia vedere, cioè solo se siamo iscritte: non è nascosto, proprio non viene.
+const COLONNE =
+  'id, titolo, tema, inizio, durata_minuti, modalita, piattaforma, luogo, posti_totali, descrizione, cosa_portare, in_evidenza, module_slug, event_private(call_link)'
 
+// La lettura vera, condivisa da eventi e sessioni live: cambia solo il "tipo" nella tabella.
+// Restituisce null quando non c'è niente da mostrare (errore, nessuna sessione, nessuna loggata):
+// decide chi chiama se ripiegare sui dati finti o lasciare la pagina vuota.
+async function leggiEventi(tipo: 'evento' | 'sessione_live') {
   const utente = await utenteCorrente()
-  if (!utente) return VUOTI
+  if (!utente) return null
 
   const supabase = await creaClientServer()
 
   const [righe, conteggi, mie] = await Promise.all([
-    supabase
-      .from('events')
-      .select(
-        'id, titolo, tema, inizio, durata_minuti, modalita, piattaforma, luogo, posti_totali, descrizione, cosa_portare, in_evidenza, event_private(call_link)',
-      )
-      .eq('tipo', tipo)
-      .order('inizio'),
+    supabase.from('events').select(COLONNE).eq('tipo', tipo).order('inizio'),
     supabase.from('event_counts').select('event_id, iscritte'),
     supabase.from('event_registrations').select('event_id, nome, cognome').eq('user_id', utente.id),
   ])
 
-  // Se la lettura fallisce si mostra la pagina vuota, non i dati finti: in produzione un
-  // evento inventato è peggio di nessun evento.
-  if (righe.error || !righe.data) return IN_SVILUPPO ? FINTI : VUOTI
-  if (righe.data.length === 0) return IN_SVILUPPO ? FINTI : VUOTI
+  if (righe.error || !righe.data || righe.data.length === 0) return null
 
   const iscritte = new Map<string, number>()
   for (const c of conteggi.data ?? []) {
@@ -114,14 +113,58 @@ export async function caricaEventi(tipo: 'evento' | 'sessione_live' = 'evento'):
     }
   }
 
-  const eventi = righe.data
-    .map((r) => {
-      const totale = iscritte.get(r.id as string) ?? 0
-      // Il conteggio pubblico comprende anche me: la pagina mi riaggiunge, quindi qui mi tolgo
-      // una volta, altrimenti risulterei iscritta due volte.
-      return daRiga(r as Record<string, unknown>, Math.max(0, totale - (iscrizioni[r.id as string] ? 1 : 0)))
-    })
+  // Il conteggio pubblico comprende anche me: la pagina mi riaggiunge, quindi qui mi tolgo una
+  // volta, altrimenti risulterei iscritta due volte.
+  const altre = (id: string) => Math.max(0, (iscritte.get(id) ?? 0) - (iscrizioni[id] ? 1 : 0))
+
+  return { righe: righe.data as unknown as Record<string, unknown>[], iscrizioni, altre }
+}
+
+export async function caricaEventi(tipo: 'evento' | 'sessione_live' = 'evento'): Promise<EventiCaricati> {
+  if (vetrinaAttiva(Boolean(configSupabase())) || !configSupabase()) return FINTI
+
+  const lette = await leggiEventi(tipo)
+  // Se la lettura fallisce si mostra la pagina vuota, non i dati finti: in produzione un
+  // evento inventato è peggio di nessun evento.
+  if (!lette) return IN_SVILUPPO ? FINTI : VUOTI
+
+  const eventi = lette.righe
+    .map((r) => daRiga(r, lette.altre(String(r.id))))
     .filter((e): e is Evento => e !== null)
 
-  return { eventi, iscrizioni, finti: false }
+  return { eventi, iscrizioni: lette.iscrizioni, finti: false }
+}
+
+// ---- Sessioni live ----
+// Stessa tabella degli eventi, "tipo" diverso: una sessione live è un evento legato a un modulo
+// del percorso (module_slug). Le lezioni la indicano con "sessioneLive" nel frontmatter, usando
+// l'id della riga: finché le sessioni restano finte quell'id è quello di data/lezioni-mock.ts.
+
+export type SessioniCaricate = {
+  sessioni: SessioneLive[]
+  iscrizioni: Record<string, Iscrizione>
+  finti: boolean
+}
+
+const SESSIONI_FINTE: SessioniCaricate = { sessioni: SESSIONI_LIVE, iscrizioni: {}, finti: true }
+const SESSIONI_VUOTE: SessioniCaricate = { sessioni: [], iscrizioni: {}, finti: false }
+
+export async function caricaSessioniLive(): Promise<SessioniCaricate> {
+  if (vetrinaAttiva(Boolean(configSupabase())) || !configSupabase()) return SESSIONI_FINTE
+
+  const lette = await leggiEventi('sessione_live')
+  if (!lette) return IN_SVILUPPO ? SESSIONI_FINTE : SESSIONI_VUOTE
+
+  const sessioni = lette.righe
+    .map((r) => {
+      const evento = daRiga(r, lette.altre(String(r.id)))
+      // Una sessione senza modulo non saprebbe dove comparire: si scarta, invece di
+      // attaccarla al primo modulo che capita.
+      if (!evento || typeof r.module_slug !== 'string' || !r.module_slug) return null
+      return { ...evento, modulo: r.module_slug }
+    })
+    .filter((s): s is SessioneLive => s !== null)
+
+  if (sessioni.length === 0) return IN_SVILUPPO ? SESSIONI_FINTE : SESSIONI_VUOTE
+  return { sessioni, iscrizioni: lette.iscrizioni, finti: false }
 }

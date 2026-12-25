@@ -37,7 +37,7 @@ export type Lezione = {
   livello?: string // es. "Da zero", "Avanzato"
   avanzata?: boolean // true = lezione avanzata: si sblocca solo quando tutte le lezioni base del modulo sono fatte
   descrizione?: string
-  sessioneLive?: string // id di una sessione in SESSIONI_LIVE
+  sessioneLive?: string // id della riga della sessione (tabella events, tipo "sessione_live")
   prossima?: string // slug della lezione successiva nello stesso modulo
   prova?: Prova // senza prova: pulsante "Segna come completata"
   haContenuto: boolean // false = il file MDX non c'è ancora ("note in preparazione")

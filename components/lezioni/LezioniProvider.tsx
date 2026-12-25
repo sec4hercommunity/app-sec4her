@@ -3,9 +3,9 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useEventi } from '@/components/eventi/useEventi'
 import { anteprimaAttiva, PARAM_ANTEPRIMA } from '@/config/anteprima'
-import { SESSIONI_LIVE } from '@/data/lezioni-mock'
 import type { Evento, Iscrizione } from '@/lib/eventi'
-import { xpTotali, type Modulo } from '@/lib/lezioni'
+import type { SessioniCaricate } from '@/lib/eventi-db'
+import { xpTotali, type Modulo, type SessioneLive } from '@/lib/lezioni'
 import AvvisoAnteprima from './AvvisoAnteprima'
 
 type ValoreLezioni = {
@@ -16,13 +16,18 @@ type ValoreLezioni = {
   // Modalità anteprima (SOLO sviluppo, config/anteprima.ts): true = lucchetti ignorati.
   anteprima: boolean
   // Sessioni live: stessa logica di iscrizione degli Eventi (solo il numero di iscritte è pubblico).
+  sessioni: SessioneLive[]
   iscrizioni: Record<string, Iscrizione>
   iscritteTotali: (s: Evento) => number
-  iscriviti: (s: Evento, dati: Iscrizione) => void
-  annullaIscrizione: (id: string) => void
+  // Rispondono true solo se il server ha detto sì: la pagina non conferma prima di saperlo.
+  iscriviti: (s: Evento, dati: Iscrizione) => Promise<boolean>
+  annullaIscrizione: (id: string) => Promise<boolean>
 }
 
 const ContestoLezioni = createContext<ValoreLezioni | null>(null)
+
+// Nessuna sessione, e non per finta: chi non ne mostra non deve passare dati inventati.
+const NESSUNA_SESSIONE: SessioniCaricate = { sessioni: [], iscrizioni: {}, finti: false }
 
 // Stato della sezione Lezioni condiviso tra percorso, moduli e lezioni.
 //
@@ -36,20 +41,24 @@ const ContestoLezioni = createContext<ValoreLezioni | null>(null)
 export default function LezioniProvider({
   moduli,
   completateIniziali = [],
+  sessioni = NESSUNA_SESSIONE,
   children,
 }: {
   moduli: Modulo[]
   completateIniziali?: readonly string[]
+  // Le sessioni live, lette dal server (lib/eventi-db.ts → caricaSessioniLive). La sezione Note
+  // usa questo stesso provider ma non mostra sessioni: per lei il valore di partenza va bene.
+  sessioni?: SessioniCaricate
   children: ReactNode
 }) {
   const [completate, setCompletate] = useState<ReadonlySet<string>>(() => new Set(completateIniziali))
-  // Le sessioni live non sono ancora nel database (tabella events, tipo "sessione_live"):
-  // restano dati finti, quindi "finti: true" e le iscrizioni restano nella memoria del browser.
-  // Quando ci saranno, qui arriveranno dal server come gli eventi.
+  // Le sessioni live stanno nella stessa tabella degli eventi, con tipo "sessione_live":
+  // prenotare il posto passa dalle stesse Server Action, quindi è il database a contare i posti.
+  // Se "finti" è true stiamo guardando data/lezioni-mock.ts e non si salva niente (solo sviluppo).
   const { iscrizioni, iscritteTotali, iscriviti, annullaIscrizione } = useEventi({
-    eventi: SESSIONI_LIVE,
-    iscrizioni: {},
-    finti: true,
+    eventi: sessioni.sessioni,
+    iscrizioni: sessioni.iscrizioni,
+    finti: sessioni.finti,
   })
 
   // Modalità anteprima (SOLO sviluppo). All'inizio conta solo il flag in config (così server e client combaciano);
@@ -81,6 +90,7 @@ export default function LezioniProvider({
         segnaCompletata,
         xp: xpTotali(moduli, completate),
         anteprima,
+        sessioni: sessioni.sessioni,
         iscrizioni,
         iscritteTotali,
         iscriviti,

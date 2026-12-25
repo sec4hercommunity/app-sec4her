@@ -10,7 +10,6 @@ import { DoveEvento, PostiEvento, QuandoEvento } from '@/components/eventi/InfoE
 import ModaleIscrizione from '@/components/eventi/ModaleIscrizione'
 import IconaDiscord from '@/components/IconaDiscord'
 import { LINK_ESTERNO, LINKS } from '@/config/links'
-import { SESSIONI_LIVE } from '@/data/lezioni-mock'
 import { eventoInCorso, eventoPassato } from '@/lib/eventi'
 import { useLezioni } from './LezioniProvider'
 
@@ -36,11 +35,11 @@ export function PulsanteDomandaDiscord({ className = '' }: { className?: string 
 // "Prossima sessione live": stessa iscrizione degli Eventi (conferma, Iscritta ✓, annulla, link alla call
 // solo dopo l'iscrizione, file .ics). Si vede solo il NUMERO di iscritte, mai i nomi.
 export default function RiquadroSessione({ modulo, sessioneId, largo = false }: Props) {
-  const { moduli, iscrizioni, iscritteTotali, iscriviti, annullaIscrizione } = useLezioni()
+  const { moduli, sessioni, iscrizioni, iscritteTotali, iscriviti, annullaIscrizione } = useLezioni()
   const ora = useOra()
   const [modale, setModale] = useState<'chiusa' | 'aperta' | 'confermata'>('chiusa')
 
-  const future = SESSIONI_LIVE.filter((s) => !eventoPassato(s, ora)).sort(
+  const future = sessioni.filter((s) => !eventoPassato(s, ora)).sort(
     (a, b) => Date.parse(a.inizio) - Date.parse(b.inizio),
   )
   const indicata = sessioneId ? future.find((s) => s.id === sessioneId) : undefined
@@ -125,9 +124,11 @@ export default function RiquadroSessione({ modulo, sessioneId, largo = false }: 
           evento={sessione}
           iscritta={modale === 'confermata'}
           titolo="Prenota il posto"
-          onConferma={(dati) => {
-            iscriviti(sessione, dati)
-            setModale('confermata')
+          // "Sei iscritta!" solo DOPO il sì del server: dirlo prima vorrebbe dire mentire a chi
+          // è arrivata seconda sull'ultimo posto.
+          onConferma={async (dati) => {
+            if (await iscriviti(sessione, dati)) setModale('confermata')
+            else setModale('chiusa')
           }}
           onChiudi={() => setModale('chiusa')}
         />
