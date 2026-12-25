@@ -123,7 +123,15 @@ export default async function PaginaAdmin() {
                       {r.iscritte} iscritte{r.posti_totali ? ` su ${r.posti_totali} posti` : ' · posti illimitati'}
                     </p>
                   </div>
-                  <BottoneElimina id={r.id} titolo={r.titolo} />
+                  <div className="flex items-start gap-2">
+                    <Link
+                      href={`/admin/evento/${r.id}`}
+                      className="rounded-lg border border-white/15 px-3 py-1.5 font-mono text-xs text-text/80 transition hover:border-brand hover:text-white"
+                    >
+                      Correggi
+                    </Link>
+                    <BottoneElimina id={r.id} titolo={r.titolo} />
+                  </div>
                 </li>
               )
             })}

@@ -1,6 +1,6 @@
 'use server'
 
-// Area admin: creare e togliere eventi.
+// Area admin: creare, correggere e togliere eventi e sessioni live.
 //
 // PERCHÉ ESISTE
 // Finora, per mettere un evento vero sul sito, bisognava aprire il pannello di Supabase e
@@ -37,13 +37,10 @@ function campo(dati: FormData, nome: string): string {
   return typeof v === 'string' ? v : ''
 }
 
-export async function creaEvento(_prima: StatoAdmin, dati: FormData): Promise<StatoAdmin> {
-  await verificaAdmin() // manda alla Home chi non è admin, prima ancora di leggere il modulo
-  if (senzaDatabase()) {
-    return { messaggio: 'Modalità vetrina: senza Supabase non c’è nessuna tabella dove scrivere.' }
-  }
-
-  const valori: DatiNuovoEvento = {
+// Il modulo arrivato dal browser, letto campo per campo. Non ci si fida dei nomi: quello che non
+// c'è diventa stringa vuota, e la validazione decide dopo.
+function leggiModulo(dati: FormData): DatiNuovoEvento {
+  return {
     tipo: campo(dati, 'tipo'),
     modulo: campo(dati, 'modulo'),
     titolo: campo(dati, 'titolo'),
@@ -59,7 +56,54 @@ export async function creaEvento(_prima: StatoAdmin, dati: FormData): Promise<St
     cosaPortare: campo(dati, 'cosaPortare'),
     inEvidenza: dati.get('inEvidenza') === 'on',
   }
+}
 
+// Le colonne della tabella, ricavate dai campi del modulo. Una sola volta, perché creare e
+// correggere devono scrivere esattamente le stesse cose: due copie divergono sempre.
+function colonne(v: DatiNuovoEvento) {
+  const online = v.modalita === 'online'
+  const sessione = v.tipo === 'sessione_live'
+  return {
+    tipo: sessione ? 'sessione_live' : 'evento',
+    module_slug: sessione ? v.modulo : null,
+    titolo: v.titolo.trim(),
+    tema: v.tema,
+    // L'ora arriva da <input type="datetime-local">, cioè senza fuso: il browser di chi scrive la
+    // interpreta come ora locale sua, e qui diventa un istante preciso (timestamptz).
+    inizio: new Date(v.inizio).toISOString(),
+    durata_minuti: Number(v.durataMinuti),
+    modalita: v.modalita,
+    piattaforma: online ? v.piattaforma : null,
+    luogo: online ? null : v.luogo.trim(),
+    posti_totali: v.postiTotali.trim() ? Number(v.postiTotali) : null,
+    descrizione: v.descrizione.trim(),
+    cosa_portare: righeInElenco(v.cosaPortare),
+    in_evidenza: v.inEvidenza,
+    pubblicato: true,
+  }
+}
+
+// Il link della call vive in una tabella a parte: il database lo mostrerà solo alle iscritte.
+// Campo svuotato = link tolto, e la riga sparisce invece di restare con una stringa vuota.
+async function salvaLinkCall(
+  supabase: Awaited<ReturnType<typeof creaClientServer>>,
+  eventId: string,
+  valori: DatiNuovoEvento,
+) {
+  const link = valori.modalita === 'online' ? valori.linkCall.trim() : ''
+  if (link) await supabase.from('event_private').upsert({ event_id: eventId, call_link: link })
+  else await supabase.from('event_private').delete().eq('event_id', eventId)
+}
+
+// Controlli comuni a creazione e correzione: sei admin, c'è un database, i campi tengono.
+// Restituisce o l'errore da mostrare, o i valori buoni insieme al client già pronto.
+async function controlla(dati: FormData) {
+  await verificaAdmin() // manda alla Home chi non è admin, prima ancora di leggere il modulo
+  if (senzaDatabase()) {
+    return { stato: { messaggio: 'Modalità vetrina: senza Supabase non c’è nessuna tabella dove scrivere.' } }
+  }
+
+  const valori = leggiModulo(dati)
   const supabase = await creaClientServer()
 
   // Gli slug dei moduli si rileggono dal database, non si prendono dal modulo: così "modulo" non
@@ -70,31 +114,17 @@ export async function creaEvento(_prima: StatoAdmin, dati: FormData): Promise<St
   // Le regole si riapplicano qui: quelle del browser servono a dare un messaggio gentile, non
   // a fermare chi manda la richiesta a mano.
   const errori = validaNuovoEvento(valori, slugValidi)
-  if (Object.values(errori).some(Boolean)) return { errori }
+  if (Object.values(errori).some(Boolean)) return { stato: { errori } }
 
-  const online = valori.modalita === 'online'
-  const sessione = valori.tipo === 'sessione_live'
+  return { valori, supabase }
+}
 
-  const { data, error } = await supabase
-    .from('events')
-    .insert({
-      tipo: sessione ? 'sessione_live' : 'evento',
-      module_slug: sessione ? valori.modulo : null,
-      titolo: valori.titolo.trim(),
-      tema: valori.tema,
-      inizio: new Date(valori.inizio).toISOString(),
-      durata_minuti: Number(valori.durataMinuti),
-      modalita: valori.modalita,
-      piattaforma: online ? valori.piattaforma : null,
-      luogo: online ? null : valori.luogo.trim(),
-      posti_totali: valori.postiTotali.trim() ? Number(valori.postiTotali) : null,
-      descrizione: valori.descrizione.trim(),
-      cosa_portare: righeInElenco(valori.cosaPortare),
-      in_evidenza: valori.inEvidenza,
-      pubblicato: true,
-    })
-    .select('id')
-    .single()
+export async function creaEvento(_prima: StatoAdmin, dati: FormData): Promise<StatoAdmin> {
+  const c = await controlla(dati)
+  if (c.stato) return c.stato
+  const { valori, supabase } = c
+
+  const { data, error } = await supabase.from('events').insert(colonne(valori)).select('id').single()
 
   if (error || !data) {
     // Il messaggio di Postgres non si mostra così com'è: può raccontare la struttura del
@@ -102,17 +132,36 @@ export async function creaEvento(_prima: StatoAdmin, dati: FormData): Promise<St
     return { messaggio: 'Non è stato possibile salvare. Controlla i campi e riprova.' }
   }
 
-  // Il link della call va in una tabella separata: il database lo mostrerà solo alle iscritte.
   // Se questa seconda scrittura fallisce l'evento resta, semplicemente senza link: meglio un
   // evento senza link che un errore che fa ricompilare tutto.
-  const link = valori.linkCall.trim()
-  if (online && link) {
-    await supabase.from('event_private').upsert({ event_id: data.id, call_link: link })
-  }
+  await salvaLinkCall(supabase, data.id, valori)
 
+  const sessione = valori.tipo === 'sessione_live'
   revalidatePath(sessione ? '/lezioni' : '/eventi')
   revalidatePath('/admin')
   return { fatto: `${sessione ? 'Sessione live creata' : 'Evento creato'}: ${valori.titolo.trim()}` }
+}
+
+// Correggere un evento che esiste già.
+//
+// PERCHÉ SERVE: il link della call spesso si crea dopo, l'orario cambia, un posto si aggiunge.
+// Senza questa, l'unico modo sarebbe cancellare e rifare — e cancellare porta via le iscrizioni
+// di chi ci contava. Chi si era prenotata resta prenotata: cambia l'evento, non chi c'è.
+export async function modificaEvento(id: string, _prima: StatoAdmin, dati: FormData): Promise<StatoAdmin> {
+  const c = await controlla(dati)
+  if (c.stato) return c.stato
+  const { valori, supabase } = c
+
+  // Il filtro "eq" dice quale riga; a dire se possiamo toccarla è la policy RLS, non questa riga.
+  const { error } = await supabase.from('events').update(colonne(valori)).eq('id', id)
+  if (error) return { messaggio: 'Non è stato possibile salvare. Controlla i campi e riprova.' }
+
+  await salvaLinkCall(supabase, id, valori)
+
+  revalidatePath(valori.tipo === 'sessione_live' ? '/lezioni' : '/eventi')
+  revalidatePath('/admin')
+  revalidatePath(`/admin/evento/${id}`)
+  return { fatto: `Salvato: ${valori.titolo.trim()}` }
 }
 
 export async function eliminaEvento(id: string): Promise<{ ok: boolean; messaggio?: string }> {

@@ -250,7 +250,7 @@ window.PROGETTO = {
         { nome: 'Meeting', stato: 'corso', nota: 'Solo grafica. Le prenotazioni vere andranno su Cal.com.' },
         { nome: 'Il mio profilo', stato: 'fatto', nota: 'Collegata al database vero.' },
         { nome: 'Landing pubblica', stato: 'fatto', fase: 'Fase 1', nota: 'Decisa e fatta il 22/12: la vetrina si vede prima di chiedere le credenziali. Chi è già entrata non la rivede, proxy.ts la manda alla sua home.' },
-        { nome: 'Pagina admin', stato: 'corso', fase: 'B6', nota: 'APERTA il 25/12: /admin pubblica e toglie EVENTI e SESSIONI LIVE senza passare dal pannello di Supabase. Visibile solo a chi ha ruolo=admin, ma non \u00e8 il men\u00f9 a proteggerla: verificaAdmin() blocca sul server, e anche se qualcuno arrivasse lo stesso le policy RLS di events pretendono is_admin() per scrivere. Il link della call si scrive qui e finisce in event_private, cio\u00e8 lo vedranno solo le iscritte. Lo slug del modulo di una sessione live non \u00e8 testo libero: si sceglie fra i moduli che esistono davvero, riletti dal database anche nella Server Action. Mancano ancora: moduli e lezioni (quelli si caricano con npm run semina:lezioni, perch\u00e9 nascono dai file MDX) e i CTF, che per scelta pu\u00f2 aggiungerli qualunque socia.' },
+        { nome: 'Pagina admin', stato: 'corso', fase: 'B6', nota: 'APERTA il 25/12: /admin pubblica, CORREGGE e toglie EVENTI e SESSIONI LIVE senza passare dal pannello di Supabase. Correggere serve davvero: il link della call si crea quasi sempre dopo aver fissato la data, e senza modifica l\u2019unico modo sarebbe cancellare e rifare \u2014 portandosi via le iscrizioni di chi ci contava. Visibile solo a chi ha ruolo=admin, ma non \u00e8 il men\u00f9 a proteggerla: verificaAdmin() blocca sul server, e anche se qualcuno arrivasse lo stesso le policy RLS di events pretendono is_admin() per scrivere. Il link della call si scrive qui e finisce in event_private, cio\u00e8 lo vedranno solo le iscritte. Lo slug del modulo di una sessione live non \u00e8 testo libero: si sceglie fra i moduli che esistono davvero, riletti dal database anche nella Server Action. Mancano ancora: moduli e lezioni (quelli si caricano con npm run semina:lezioni, perch\u00e9 nascono dai file MDX) e i CTF, che per scelta pu\u00f2 aggiungerli qualunque socia.' },
       ],
     },
 
@@ -324,7 +324,7 @@ window.PROGETTO = {
       voci: [
         { nome: 'Cancellazione account (GDPR art. 17)', stato: 'fatto' },
         { nome: 'Pagina privacy e consenso (GDPR art. 13)', stato: 'fatto' },
-        { nome: 'Header di sicurezza e limiti di frequenza', stato: 'corso', nota: 'Header fatti il 25/12. Il freno sui tentativi c\u2019\u00e8 solo sui quiz (10 al minuto, nel database): manca sul login.' },
+        { nome: 'Header di sicurezza e limiti di frequenza', stato: 'fatto', nota: 'Header fatti il 25/12. I freni c\u2019erano gi\u00e0: 10 tentativi al minuto sui quiz (nel database) e 30 richieste di accesso o registrazione ogni 5 minuti per indirizzo IP, pi\u00f9 un\u2019email all\u2019ora, impostati in supabase/config.jsonc. Resta facoltativo il CAPTCHA, che per\u00f2 vuole un account da un terzo e uno script esterno in pagina.' },
         { nome: 'Servizio email vero (Resend)', stato: 'manca' },
         { nome: 'Pentest interno con docs/TEST-CHECKLIST.md', stato: 'manca' },
       ],
@@ -369,7 +369,7 @@ window.PROGETTO = {
       'DA FARE TU, appena sei admin: creare il primo evento vero da /admin (men\u00f9 \u2192 \u201c\u2605 Area admin\u201d). Finch\u00e9 la tabella events \u00e8 vuota, la pagina Eventi in sviluppo mostra i dati finti con un avviso giallo \u2014 e in produzione mostrerebbe una pagina vuota.',
       'DA FARE TU, con un account di prova e NON col tuo: provare la cancellazione account. Non si torna indietro, quindi va provata una volta sola e su un account che non ti serve.',
       'DA FARE TU: i tre SOSTITUISCI della pagina /privacy (titolare del trattamento, indirizzo, data) e i 7 link veri in config/links.ts. Sono segnaposto gialli: si vedono a occhio.',
-      'Sviluppo, prossimo pezzo: un freno sui tentativi di login (oggi il freno c\u2019\u00e8 solo sui quiz) e il collegamento della sezione Note, l\u2019ultima rimasta senza contenuti veri.',
+      'Sviluppo, prossimo pezzo: la sezione Note \u00e8 l\u2019ultima senza contenuti veri (tre aree su cinque sono vuote), e manca il cambio email dal profilo.',
       'Appena il sito \u00e8 su Vercel: aggiungere l\u2019indirizzo vero nei Redirect URL (una riga in supabase/config.jsonc + config push).',
     ],
   },
